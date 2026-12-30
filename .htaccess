@@ -1,13 +1,28 @@
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Lapisan kedua: file rahasia ditolak walau mod_rewrite tidak aktif
+<FilesMatch "(^\.env|\.(sqlite|log|sql)$)">
+    Require all denied
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Redirect Trailing Slashes If Not A Folder...
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
+    # Jangan pernah menjalankan script dari folder upload
+    RewriteRule ^(storage|uploads|public/uploads|public/storage)/.*\.(php\d*|phtml|phar)($|/|\.) - [F,NC]
+    RewriteRule ^(storage|uploads|public/uploads|public/storage)/.*\.(html?|xhtml|svg|js)$ - [F,NC]
 
-    # Handle Front Controller...
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_FILENAME} !-f
+    # Hasil rewrite internal yang sudah final
+    RewriteRule ^(index\.php$|storage/app/public/) - [L]
+
+    # Hanya folder publik berikut yang boleh dilayani langsung
+    RewriteRule ^(build|images|videos|assets/models|assets/pdfjs)/(.+)$ public/$1/$2 [L]
+    RewriteRule ^(favicon\.ico|apple-touch-icon\.png)$ public/$1 [L]
+
+    # Selain itu (termasuk .env, database, vendor) masuk ke Laravel
     RewriteRule ^ index.php [L]
 </IfModule>

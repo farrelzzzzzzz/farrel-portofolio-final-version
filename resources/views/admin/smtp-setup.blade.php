@@ -1,26 +1,11 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8">@include('partials.favicon')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Setup SMTP Gmail — Farrel Admin</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        darkBg: '#0b0b0f',
-                        cardBg: '#13131a',
-                        cardBorder: '#232330',
-                        accentRed: '#e50914',
-                        accentRedHover: '#f40612',
-                    }
-                }
-            }
-        }
-    </script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
 </head>
 <body class="bg-darkBg text-gray-100 font-sans antialiased flex items-center justify-center min-h-screen p-4">
 
@@ -72,8 +57,8 @@
 
             <div class="space-y-2">
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Google App Password (16 Karakter)</label>
-                <input type="password" name="mail_password" value="{{ $config['mail_password'] ?? '' }}" required
-                    placeholder="abcd efgh ijkl mnop"
+                <input type="password" name="mail_password" autocomplete="new-password" @required(!$hasPassword)
+                    placeholder="{{ $hasPassword ? 'Tersimpan. Kosongkan jika tidak diganti' : 'abcd efgh ijkl mnop' }}"
                     style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
                     class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition font-mono">
                 <p class="text-[10px] text-gray-500">App Password 16 karakter dari Google (bukan password Gmail Anda).</p>
@@ -90,6 +75,13 @@
             <div class="flex items-center space-x-2 bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-3 text-xs text-yellow-300">
                 <i class="fa-solid fa-triangle-exclamation text-yellow-400"></i>
                 <span>Saat ini mode: <code class="font-mono text-white">{{ $config['mail_mailer'] ?? 'log' }}</code>. Setelah disimpan akan berubah ke <code class="font-mono text-emerald-400">smtp</code>.</span>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password Saat Ini (Wajib)</label>
+                <input type="password" name="current_password" required autocomplete="current-password"
+                    style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                    class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition">
             </div>
 
             <div class="flex items-center justify-between pt-2">

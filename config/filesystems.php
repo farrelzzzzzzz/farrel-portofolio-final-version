@@ -30,7 +30,13 @@ return [
 
     'disks' => [
 
-        'local' => [
+        'local' => env('UPLOAD_DRIVER', 'drive') === 'drive' ? [
+            'driver' => 'gdrive',
+            'bucket' => 'local',
+            'legacy_root' => storage_path('app/private'),
+            'throw' => false,
+            'report' => true,
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/private'),
             'serve' => false,
@@ -38,7 +44,14 @@ return [
             'report' => false,
         ],
 
-        'public' => [
+        'public' => env('UPLOAD_DRIVER', 'drive') === 'drive' ? [
+            'driver' => 'gdrive',
+            'bucket' => 'public',
+            'legacy_root' => storage_path('app/public'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            'throw' => false,
+            'report' => true,
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',

@@ -24,6 +24,7 @@ class AssetController extends Controller
             'video'      => 'Animation',
             'figma'      => 'UI/UX Design',
             'web'        => 'Web Development',
+            'canva'      => 'Canva',
         ];
 
         $projectsQuery = Project::where('status', 'Published')->latest();
@@ -52,19 +53,30 @@ class AssetController extends Controller
             $magazines = $magazines->where('category', $magazineCategory);
         }
 
-        // Stats for filter tabs
+        // Stats for filter tabs (satu query, bukan satu per kategori)
+        $counts = Project::where('status', 'Published')
+            ->selectRaw('category, COUNT(*) as total')
+            ->groupBy('category')
+            ->pluck('total', 'category');
+
         $stats = [
-            'all'         => Project::where('status', 'Published')->count() + $magazines->count() + $certificates->count(),
-            '3d'          => Project::where('status', 'Published')->where('category', '3D Design')->count(),
-            'image'       => Project::where('status', 'Published')->where('category', 'Graphic Design')->count(),
-            'video'       => Project::where('status', 'Published')->where('category', 'Animation')->count(),
-            'figma'       => Project::where('status', 'Published')->where('category', 'UI/UX Design')->count(),
+            'all'         => (int) $counts->sum() + $magazines->count() + $certificates->count(),
+            '3d'          => (int) $counts->get('3D Design', 0),
+            'image'       => (int) $counts->get('Graphic Design', 0),
+            'video'       => (int) $counts->get('Animation', 0),
+            'figma'       => (int) $counts->get('UI/UX Design', 0),
             'magazine'    => $magazines->count(),
             'certificate' => $certificates->count(),
         ];
 
+        $websites = \App\Models\WebShowcase::with('thumbnail')->where('is_published', true)->ordered()->get();
+
+        // Website hanya ikut Archive di All dan Web Development
+        $archiveSites = $type === 'all' && in_array($category, ['All', 'Web Development'], true) ? $websites : collect();
+        $stats['all'] += $websites->count();
+
         return view('portfolio', compact(
-            'projects', 'magazines', 'certificates', 'type', 'stats', 'category', 'magazineCategory'
+            'projects', 'magazines', 'certificates', 'type', 'stats', 'category', 'magazineCategory', 'websites', 'archiveSites'
         ));
     }
 }

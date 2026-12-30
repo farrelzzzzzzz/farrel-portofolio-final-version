@@ -8,6 +8,19 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Restore the portfolio's original Tailwind v3 custom color palette in Tailwind v4. */
+    --color-darkBg: #0b0b0f;
+    --color-cardBg: #13131a;
+    --color-cardBorder: #232330;
+    --color-accentRed: #e50914;
+    --color-accentRedHover: #f40612;
+    --color-obsidian: #030305;
+    --color-panel: #09090e;
+    --color-panelLighter: #12121c;
+    --color-borderSubtle: #1b1b29;
+    --color-neonRed: #ff1736;
+    --color-neonRedGlow: rgba(255, 23, 54, 0.4);
 }
 
 .programming-carousel {

@@ -1,30 +1,18 @@
-# 🚀 Panduan Hosting Gratis 100% di Vercel (Tanpa Kartu Kredit)
+# Deploy ke Vercel (belum diuji; coba di Preview dulu)
 
-Karena Vercel mendukung *PHP Runtime* untuk Laravel, website portfolio 3D Anda bisa di-deploy secara utuh (termasuk fitur-fiturnya) ke Vercel secara **gratis sepanjang masa tanpa kartu kredit**.
+1. Di komputer: `npm run build`, lalu commit (termasuk `public/build`).
+2. Pastikan `.env*` rahasia dan file backup tidak ter-track: `git ls-files | grep -Ei "env|backup|sqlite"`.
+3. Import repo di Vercel (Framework: Other).
+4. Environment Variables: salin nilai produksi (APP_KEY yang SAMA, SUPABASE_*, GOOGLE_DRIVE_*, MAIL_*), lalu set:
+   - APP_ENV=production, APP_DEBUG=false, APP_URL=https://domain-final-anda
+   - DB_CONNECTION=pgsql, DB_URL=<Supabase session pooler>, DB_SSLMODE=require
+   - SESSION_DRIVER=database, CACHE_STORE=database, SESSION_SECURE_COOKIE=true
+   - LOG_CHANNEL=stderr, QUEUE_CONNECTION=sync
+5. Deploy Preview, uji, baru Production.
 
----
+Batasan: body request maks. sekitar 4,5 MB (upload lebih besar gagal), fungsi maks. 60 detik di konfigurasi ini,
+file di /tmp hilang kapan saja (media harus ke Google Drive), Blender dan perintah CLI tidak tersedia,
+file di `storage/app` lokal tidak ikut terunggah.
 
-### Langkah-Langkah Upload ke Vercel:
-
-1. **Pastikan Project Ter-push ke GitHub:**
-   Pastikan kode terbaru sudah masuk ke repository GitHub Anda.
-   ```bash
-   git add .
-   git commit -m "Add Vercel configuration"
-   git push origin main
-   ```
-
-2. **Daftar & Hubungkan ke Vercel:**
-   * Buka [Vercel.com](https://vercel.com/)
-   * Klik **Sign Up** dan login menggunakan akun **GitHub** Anda (100% gratis, **tidak ada** permintaan kartu kredit).
-
-3. **Import Project:**
-   * Di dashboard Vercel, klik **Add New...** -> **Project**.
-   * Pilih repository GitHub portfolio Anda, lalu klik **Import**.
-
-4. **Konfigurasi Environment Variables (Opsional jika pakai Database):**
-   * Di bagian **Environment Variables**, Anda bisa memasukkan konfigurasi database jika menghubungkannya ke database eksternal (seperti Supabase atau Neon). Jika belum, biarkan default dulu.
-   * Klik **Deploy**.
-
-5. **Selesai!**
-   Vercel akan membangun aplikasi Anda dalam hitungan detik, dan Anda akan langsung mendapatkan URL gratis (contoh: `portofolio-farrel.vercel.app`) yang aktif selamanya!
+Uji: `/`, `/sitemap.xml`, `/robots.txt`, `/favicon.ico`, login admin, upload kecil, PDF majalah.
+`/index.php` harus menampilkan website, bukan kode PHP.

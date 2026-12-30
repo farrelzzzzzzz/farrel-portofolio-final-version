@@ -1,92 +1,135 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8">@include('partials.favicon')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login — Farrel Balapradhana</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        darkBg: '#0b0b0f',
-                        cardBg: '#13131a',
-                        cardBorder: '#232330',
-                        accentRed: '#e50914',
-                        accentRedHover: '#f40612',
-                    }
-                }
-            }
+    <title>Masuk — FARREL. Control Center</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,800" rel="stylesheet">
+    <style>
+        /* Aksen, huruf, dan warna panel mengikuti admin/layouts/app.blade.php */
+        *{box-sizing:border-box}
+        body{margin:0;min-height:100vh;min-height:100dvh;color:#d4d4d8;font-family:'Instrument Sans',system-ui,sans-serif;background:radial-gradient(60rem 40rem at 8% 100%,rgba(229,9,20,.13),transparent 65%),radial-gradient(50rem 36rem at 92% 0,rgba(110,122,160,.12),transparent 65%),#0b0c10;overflow-x:hidden}
+        .shell{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+        .brand{color:#fff;font-size:1.1rem;font-weight:800}.brand i{color:#e50914;font-style:normal}
+        .story{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:2rem;padding:2.75rem 3.5rem;border-right:1px solid rgba(255,255,255,.07);overflow:hidden}
+        .story::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 40% 60%,#000,transparent 72%);mask-image:radial-gradient(ellipse at 40% 60%,#000,transparent 72%)}
+        .story>*{position:relative}
+        .story h2{margin:0;max-width:13ch;color:#fff;font-size:clamp(2rem,3.6vw,3.25rem);font-weight:600;line-height:1.1;letter-spacing:-.035em}
+        .story p{margin:1rem 0 0;max-width:38ch;color:#a1a1aa;line-height:1.6}
+        .stage{perspective:1400px}
+        .window{display:grid;grid-template-columns:38% 1fr;height:clamp(200px,32vh,280px);max-width:540px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:#0e0e13;overflow:hidden;box-shadow:0 40px 70px -30px #000,0 0 80px -30px rgba(229,9,20,.35);transform:rotateY(9deg) rotateX(4deg);animation:rise .8s .1s both cubic-bezier(.2,.7,.2,1)}
+        .side{display:flex;flex-direction:column;gap:.35rem;padding:1rem .7rem;border-right:1px solid #23232c;font-size:.72rem;color:#8b8b94}
+        .side b{color:#fff;margin:0 .5rem .6rem}.side span{padding:.4rem .5rem;border-radius:6px;white-space:nowrap}.side span.on{background:#e50914;color:#fff}
+        .tiles{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1.7fr;gap:.7rem;padding:1rem}
+        .tiles div{border:1px solid #23232c;border-radius:8px;background:linear-gradient(160deg,#191a22,#111218)}
+        .tiles div:first-child{border-top-color:#e50914}
+        .tiles div:last-child{grid-column:1/-1;background:linear-gradient(transparent,#111218),repeating-linear-gradient(#111218 0 23px,#22232c 23px 24px)}
+        .pane{display:grid;place-items:center;padding:2rem 1.25rem}
+        .box{width:100%;max-width:412px;animation:rise .5s both ease-out}
+        .mobile{display:none}
+        .card{padding:2.5rem;border:1px solid rgba(255,255,255,.09);border-radius:18px;background:linear-gradient(170deg,rgba(29,30,38,.92),rgba(16,17,22,.94));box-shadow:0 30px 60px -28px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.05)}
+        h1{margin:0;color:#fff;font-size:1.6rem;font-weight:600;letter-spacing:-.02em}
+        .sub{margin:.4rem 0 1.75rem;color:#9d9da8;font-size:.92rem;line-height:1.5}
+        .alert{margin:0 0 1.25rem;padding:.75rem .85rem;border:1px solid rgba(248,113,113,.3);border-radius:10px;background:rgba(229,9,20,.1);color:#fecaca;font-size:.875rem;line-height:1.5}
+        label{display:block;margin-bottom:.45rem;font-size:.85rem;font-weight:500;color:#e4e4e7}
+        .field{position:relative;margin-bottom:1.15rem}
+        .field>svg{position:absolute;left:.95rem;top:50%;transform:translateY(-50%);color:#80808c;pointer-events:none;transition:color .15s}
+        .field:focus-within>svg{color:#ff5a63}
+        input{width:100%;height:50px;padding:0 .95rem 0 2.9rem;border:1px solid #30313b;border-radius:11px;background:#0b0c10;color:#fff;font:inherit;font-size:16px;transition:border-color .15s,box-shadow .15s}
+        input:hover{border-color:#454652}
+        input:focus{outline:none;border-color:#c92a34;box-shadow:0 0 0 4px rgba(229,9,20,.16)}
+        #password{padding-right:3.2rem}
+        .eye{position:absolute;right:3px;top:3px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:#8b8b94;cursor:pointer}
+        .eye:hover{color:#fff}
+        .eye .off,.eye[aria-pressed=true] .on{display:none}
+        .eye[aria-pressed=true] .off{display:block}
+        .submit{width:100%;height:50px;margin-top:.6rem;display:flex;align-items:center;justify-content:center;gap:.55rem;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:linear-gradient(#c81e2a,#a8121d);color:#fff;font:600 .95rem 'Instrument Sans',system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px -14px rgba(229,9,20,.9);transition:filter .15s,transform .15s}
+        .submit:hover{filter:brightness(1.12);transform:translateY(-1px)}.submit:active{transform:none}
+        .submit:disabled{opacity:.75;cursor:wait;transform:none}
+        .eye:focus-visible,.submit:focus-visible{outline:2px solid #fff;outline-offset:2px}
+        .spin{display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+        .loading .spin{display:block}
+        @keyframes rise{from{opacity:0;translate:0 14px}}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        @media (max-width:900px){
+            .shell{grid-template-columns:minmax(0,1fr)}.story{display:none}
+            .mobile{display:block;margin-bottom:1.5rem;text-align:center}
+            .mobile small{display:block;font-weight:400;margin-top:.35rem;color:#9d9da8;font-size:.875rem}
         }
-    </script>
+        @media (max-width:420px){.card{padding:1.6rem 1.25rem}.pane{padding:1.5rem 1rem}}
+        @media (prefers-reduced-motion:reduce){.box,.window{animation:none}.submit{transition:none}}
+    </style>
 </head>
-<body class="bg-darkBg text-gray-100 font-sans antialiased flex items-center justify-center min-h-screen">
-
-    <div class="max-w-md w-full mx-4 bg-cardBg border border-cardBorder rounded-3xl p-8 shadow-2xl relative">
-        <div class="text-center mb-8">
-            <a href="/" class="text-2xl font-black tracking-wider text-white">FARREL<span class="text-accentRed">.</span></a>
-            <h2 class="text-xl font-bold text-white mt-4">Admin Dashboard Login</h2>
-            <p class="text-xs text-gray-400 mt-1">Gunakan email: admin@farrel.com | password: password</p>
+<body>
+    <div class="shell">
+    <aside class="story">
+        <div class="brand">FARREL<i>.</i> Control Center</div>
+        <div>
+            <h2>Semua karya, satu ruang kendali.</h2>
+            <p>Kelola portofolio, website showcase, majalah, dan sertifikat dari satu panel.</p>
         </div>
-
-        @if($errors->any())
-        <div class="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-xs text-center font-medium">
-            {{ $errors->first() }}
+        <div class="stage" aria-hidden="true">
+            <div class="window">
+                <div class="side"><b>FARREL.</b><span class="on">Dashboard</span><span>Website Showcase</span><span>Magazines</span><span>Akun &amp; Pemulihan</span></div>
+                <div class="tiles"><div></div><div></div><div></div><div></div></div>
+            </div>
         </div>
+    </aside>
+    <main class="pane">
+        <div class="box">
+        <div class="mobile brand">FARREL<i>.</i> Control Center<small>Semua karya, satu ruang kendali.</small></div>
+        <div class="card">
+        <h1>Selamat datang</h1>
+        <p class="sub">Masuk dengan akun admin Anda.</p>
+
+        @if ($errors->any())
+            <p class="alert" id="login-error" role="alert">{{ $errors->first() }}</p>
         @endif
 
-        <form action="/admin/login" method="POST" class="space-y-6">
+        <form action="/admin/login" method="POST" id="login-form">
             @csrf
-            <div>
-                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">Email</label>
-                <input type="email" name="email" value="admin@farrel.com" required class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-accentRed transition">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">Password</label>
-                <input type="password" name="password" value="password" required class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-accentRed transition">
+            <label for="email">Email</label>
+            <div class="field">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                <input type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="username" maxlength="255" required @if (! old('email')) autofocus @endif>
             </div>
 
-            <!-- Cloudflare Turnstile / Zero Trust Authentication Badge -->
-            <div class="bg-cardBorder/30 border border-cardBorder rounded-xl p-4 flex items-center space-x-3">
-                <div class="flex-shrink-0">
-                    <div class="w-6 h-6 rounded-full bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-400">
-                        <i class="fa-solid fa-shield-halved text-xs"></i>
-                    </div>
-                </div>
-                <div class="flex-1 text-xs">
-                    <span class="text-white font-semibold block">Cloudflare Zero Trust Secure</span>
-                    <span class="text-gray-400">Managed Turnstile Verified & Active</span>
-                </div>
-                <div class="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]"></div>
-            </div>
-
-            <button type="submit" class="w-full bg-accentRed hover:bg-accentRedHover text-white py-3.5 rounded-xl font-bold shadow-lg shadow-accentRed/30 transition">
-                Masuk Dashboard
-            </button>
-        </form>
-
-        <div class="mt-4 flex items-center justify-between text-xs">
-            <div class="relative" x-data="{ open: false }">
-                <button type="button" @click="open = !open" onclick="document.getElementById('forgot-dropdown').classList.toggle('hidden');" class="text-gray-400 hover:text-accentRed transition flex items-center space-x-1 cursor-pointer focus:outline-none">
-                    <span>Lupa Sandi?</span>
-                    <i class="fa-solid fa-chevron-down text-[9px]"></i>
+            <label for="password">Password</label>
+            <div class="field">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <input type="password" id="password" name="password" autocomplete="current-password" required @if (old('email')) autofocus @endif>
+                <button type="button" class="eye" id="toggle" aria-label="Tampilkan password" aria-controls="password" aria-pressed="false">
+                    <svg class="on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><path d="M4 4l16 16"/></svg>
                 </button>
-                <!-- Dropdown Reset Options (Click to toggle) -->
-                <div id="forgot-dropdown" class="absolute left-0 bottom-full mb-2 w-56 bg-cardBg border border-cardBorder rounded-xl shadow-2xl p-2 hidden z-50">
-                    <a href="{{ route('admin.wa.reset') }}" class="flex items-center space-x-2 px-3 py-2 text-xs text-gray-300 hover:text-white hover:bg-cardBorder/50 rounded-lg transition">
-                        <i class="fa-brands fa-whatsapp text-emerald-400"></i>
-                        <span>Via WhatsApp (Reset OTP)</span>
-                    </a>
-                    <a href="{{ route('admin.forgot.password') }}" class="flex items-center space-x-2 px-3 py-2 text-xs text-gray-300 hover:text-white hover:bg-cardBorder/50 rounded-lg transition">
-                        <i class="fa-solid fa-envelope text-accentRed"></i>
-                        <span>Via Email (Reset OTP)</span>
-                    </a>
-                </div>
             </div>
-            <a href="/" class="text-gray-400 hover:text-accentRed transition">← Kembali ke Beranda</a>
-        </div>
-    </div>
 
+            <button type="submit" class="submit" id="submit"><span class="spin" aria-hidden="true"></span><span id="submit-text">Masuk</span></button>
+        </form>
+        </div>
+        </div>
+    </main>
+    </div>
+    <script>
+        (() => {
+            const form = document.getElementById('login-form'), pass = document.getElementById('password');
+            const eye = document.getElementById('toggle'), btn = document.getElementById('submit'), text = document.getElementById('submit-text');
+            const show = on => {
+                pass.type = on ? 'text' : 'password';
+                eye.setAttribute('aria-pressed', on);
+                eye.setAttribute('aria-label', on ? 'Sembunyikan password' : 'Tampilkan password');
+            };
+            const loading = on => {
+                btn.disabled = on;
+                btn.classList.toggle('loading', on);
+                text.textContent = on ? 'Memproses…' : 'Masuk';
+            };
+            eye.addEventListener('click', () => show(pass.type === 'password'));
+            form.addEventListener('submit', () => { show(false); loading(true); });
+            // Kembali lewat tombol Back: jangan tertinggal dalam keadaan loading
+            window.addEventListener('pageshow', () => loading(false));
+        })();
+    </script>
 </body>
 </html>

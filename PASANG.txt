@@ -1,0 +1,12 @@
+1. Cadangkan project.
+2. Ekstrak zip ini ke folder project (timpa file lama).
+3. Hapus file berikut:
+   hapus-umkm.ps1
+   resources/views/admin/magazines/create.blade.php
+   tests/manual/concurrency_check.php
+4. Jalankan:
+   composer dump-autoload
+   php artisan view:clear
+   php artisan config:clear
+
+Tidak ada migration. Tidak perlu npm run build.

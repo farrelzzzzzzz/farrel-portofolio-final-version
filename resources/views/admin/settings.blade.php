@@ -1,4 +1,5 @@
 @extends('admin.layouts.app')
+@section('own-flash', '1')
 
 @section('title', 'Settings — Farrel Admin')
 
@@ -126,11 +127,21 @@
 
             <div class="space-y-2">
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Fonnte API Token (Opsional - untuk kirim OTP via WhatsApp)</label>
-                <input type="text" name="fonnte_token" value="{{ $settings['fonnte_token'] }}"
-                    placeholder="Kosongkan untuk mode development (OTP tampil di web)"
+                <input type="password" name="fonnte_token" autocomplete="new-password"
+                    placeholder="{{ $settings['has_fonnte_token'] ? 'Tersimpan. Kosongkan jika tidak diganti' : 'Belum diisi' }}"
                     style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
                     class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500 transition font-mono">
-                <p class="text-[10px] text-gray-500">Dapatkan token gratis di <a href="https://fonnte.com" target="_blank" class="text-emerald-400 underline">fonnte.com</a>. Biarkan kosong jika ingin OTP tetap ditampilkan di halaman web.</p>
+                <p class="text-[10px] text-gray-500">Dapatkan token gratis di <a href="https://fonnte.com" target="_blank" class="text-emerald-400 underline">fonnte.com</a>. Disimpan terenkripsi.</p>
+                @if($settings['has_fonnte_token'])
+                    <label class="text-[11px] text-gray-400"><input type="checkbox" name="remove_fonnte_token" value="1"> Hapus token tersimpan</label>
+                @endif
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password Saat Ini (Wajib)</label>
+                <input type="password" name="current_password" required autocomplete="current-password"
+                    style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                    class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition">
             </div>
 
             <div class="flex justify-end pt-2">
@@ -167,15 +178,15 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div class="space-y-2">
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password Saat Ini (Wajib jika ubah sandi)</label>
-                    <input type="password" name="current_password"
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password Saat Ini (Wajib)</label>
+                    <input type="password" name="current_password" required
                         placeholder="Masukkan password lama"
                         style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
                         class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition">
                 </div>
 
                 <div class="space-y-2">
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password Baru (Minimal 8 Karakter)</label>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password Baru (Min. 12: huruf besar, kecil, angka)</label>
                     <input type="password" name="new_password"
                         placeholder="Kosongkan jika tidak diubah"
                         style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"

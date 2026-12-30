@@ -1,26 +1,11 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8">@include('partials.favicon')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sandi Baru — Farrel Admin</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        darkBg: '#0b0b0f',
-                        cardBg: '#13131a',
-                        cardBorder: '#232330',
-                        accentRed: '#e50914',
-                        accentRedHover: '#f40612',
-                    }
-                }
-            }
-        }
-    </script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
 </head>
 <body class="bg-darkBg text-gray-100 font-sans antialiased flex items-center justify-center min-h-screen">
 
@@ -42,7 +27,7 @@
             <div>
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">Sandi Baru</label>
                 <input type="password" name="password" required autofocus
-                    placeholder="Minimal 8 karakter"
+                    placeholder="Min. 12: huruf besar, kecil, angka"
                     style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
                     class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition">
             </div>

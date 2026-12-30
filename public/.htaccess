@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Jangan pernah menjalankan script dari folder upload
+    RewriteRule ^(storage|uploads)/.*\.(php\d*|phtml|phar)($|/|\.) - [F,NC]
+    RewriteRule ^(storage|uploads)/.*\.(html?|xhtml|svg|js)$ - [F,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

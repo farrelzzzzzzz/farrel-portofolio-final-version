@@ -3,12 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Services\MediaFiles;
+use App\Support\Uploads;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
 
 class ProjectController extends Controller
 {
+    use \App\Http\Controllers\Concerns\StoresUploads;
+
     /**
      * Map kategori admin (6 bucket) -> nilai category di tabel projects.
      * Tabel projects sudah berisi: '3D Design', 'Graphic Design',
@@ -51,14 +55,9 @@ class ProjectController extends Controller
             'category'           => 'required|string|in:3D Design,Graphic Design,Animation,UI/UX Design,Web Development,Canva',
             'short_description'  => 'nullable|string',
             'description'        => 'nullable|string',
-            'thumbnail'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
-            'figma_url'          => 'nullable|url',
-            'canva_url'          => 'nullable|url',
-            'model_file'         => 'nullable|file|max:51200',
-            'video_file'         => 'nullable|mimes:mp4,webm|max:102400',
-            'pdf_file'           => 'nullable|mimes:pdf|max:20480',
+            ...$this->mediaRules(),
             'status'             => 'required|string|in:Published,Draft',
-        ]);
+        ], Uploads::messages(), Uploads::attributes());
 
         $data['slug'] = Str::slug($data['title']);
 
@@ -69,33 +68,54 @@ class ProjectController extends Controller
             $data['slug'] = $base . '-' . (++$i);
         }
 
-        if ($request->hasFile('thumbnail')) {
-            $data['thumbnail'] = $this->publicUrl(
-                $request->file('thumbnail')->store('thumbnails', 'public')
-            );
-        }
+        $disk = $this->diskFor($data['status']);
 
-        if ($request->hasFile('model_file')) {
-            $data['model_file'] = $this->storeModelFile($request->file('model_file'));
-        }
+        $this->withNewFiles(function (array &$stored) use ($request, $data, $disk) {
+            if ($request->hasFile('thumbnail')) {
+                $data['thumbnail'] = $this->publicUrl($this->storeUpload($request->file('thumbnail'), 'thumbnails', $stored, $disk));
+            }
 
-        if ($request->hasFile('video_file')) {
-            $data['video_file'] = $this->publicUrl(
-                $request->file('video_file')->store('videos', 'public')
-            );
-        }
+            if ($request->hasFile('model_file')) {
+                $data['model_file'] = $this->storeModelFile($request->file('model_file'), $disk);
+                $stored[] = 'models3d/' . basename($data['model_file']);
+            }
 
-        if ($request->hasFile('pdf_file')) {
-            $data['pdf_file'] = $this->publicUrl(
-                $request->file('pdf_file')->store('project-pdfs', 'public')
-            );
-        }
+            if ($request->hasFile('video_file')) {
+                $data['video_file'] = $this->publicUrl($this->storeUpload($request->file('video_file'), 'videos', $stored, $disk));
+            }
 
-        $data['gallery'] = $data['thumbnail'] ?? null ? [$data['thumbnail']] : [];
+            if ($request->hasFile('pdf_file')) {
+                $data['pdf_file'] = $this->publicUrl($this->storeUpload($request->file('pdf_file'), 'project-pdfs', $stored, $disk));
+            }
 
-        Project::create($data);
+            $data['gallery'] = isset($data['thumbnail']) ? [$data['thumbnail']] : [];
 
-        return back()->with('success', 'Project created successfully with media upload!');
+            Project::create($data);
+        });
+
+        return redirect()->route('admin.assets', self::filterKey($data['category']))
+            ->with('success', 'Aset berhasil disimpan.');
+    }
+
+    /** Format dan ukuran file. Kewajiban per kategori ditegakkan di form. */
+    private function mediaRules(): array
+    {
+        return [
+            'thumbnail'  => 'nullable|image|mimes:jpeg,png,jpg,webp|'.Uploads::rule('thumbnail'),
+            'figma_url'  => 'nullable|url:http,https',
+            'canva_url'  => 'nullable|url:http,https',
+            'model_file' => 'nullable|file|'.Uploads::rule('model_file'),
+            'video_file' => 'nullable|mimes:mp4,webm|'.Uploads::rule('video_file'),
+            'pdf_file'   => 'nullable|mimes:pdf|'.Uploads::rule('project_pdf'),
+        ];
+    }
+
+    /** Filter dashboard untuk kategori project. */
+    public static function filterKey(?string $category): string
+    {
+        $key = array_search($category, self::CATEGORY_MAP, true);
+
+        return $key === 'web' ? 'website' : ($key ?: 'all');
     }
 
     /**
@@ -108,14 +128,9 @@ class ProjectController extends Controller
             'category'           => 'required|string|in:3D Design,Graphic Design,Animation,UI/UX Design,Web Development,Canva',
             'short_description'  => 'nullable|string',
             'description'        => 'nullable|string',
-            'thumbnail'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
-            'figma_url'          => 'nullable|url',
-            'canva_url'          => 'nullable|url',
-            'model_file'         => 'nullable|file|max:51200',
-            'video_file'         => 'nullable|mimes:mp4,webm|max:102400',
-            'pdf_file'           => 'nullable|mimes:pdf|max:20480',
+            ...$this->mediaRules(),
             'status'             => 'required|string|in:Published,Draft',
-        ]);
+        ], Uploads::messages(), Uploads::attributes());
 
         // Re-slug only if title changed
         if ($project->title !== $data['title']) {
@@ -128,46 +143,72 @@ class ProjectController extends Controller
             $data['slug'] = $slug;
         }
 
-        if ($request->hasFile('thumbnail')) {
-            $this->deleteIfLocal($project->thumbnail);
-            $data['thumbnail'] = $this->publicUrl(
-                $request->file('thumbnail')->store('thumbnails', 'public')
-            );
+        // Urutan aman: simpan file baru, perbarui database, baru bereskan file lama
+        $old = $project->mediaValues();
+        $disk = $this->diskFor($data['status']);
+        $staged = $disk === 'public' ? MediaFiles::stageForPublic($old) : [];
+
+        $save = function (array &$stored) use ($request, $project, $data, $disk) {
+            if ($request->hasFile('thumbnail')) {
+                $data['thumbnail'] = $this->publicUrl($this->storeUpload($request->file('thumbnail'), 'thumbnails', $stored, $disk));
+            }
+
+            if ($request->hasFile('model_file')) {
+                $data['model_file'] = $this->storeModelFile($request->file('model_file'), $disk);
+                $stored[] = 'models3d/' . basename($data['model_file']);
+            }
+
+            if ($request->hasFile('video_file')) {
+                $data['video_file'] = $this->publicUrl($this->storeUpload($request->file('video_file'), 'videos', $stored, $disk));
+            }
+
+            if ($request->hasFile('pdf_file')) {
+                $data['pdf_file'] = $this->publicUrl($this->storeUpload($request->file('pdf_file'), 'project-pdfs', $stored, $disk));
+            }
+
+            // gallery berisi salinan URL thumbnail; ikut diganti agar file lama tidak dianggap terpakai
+            if (isset($data['thumbnail'])) {
+                $previous = $project->getRawOriginal('thumbnail');
+                $gallery = array_diff((array) $project->gallery, [$previous]);
+                $data['gallery'] = array_values([$data['thumbnail'], ...$gallery]);
+            }
+
+            throw_unless($project->update($data), \RuntimeException::class, 'Project gagal disimpan.');
+        };
+
+        try {
+            $this->withNewFiles($save);
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete($staged); // database tidak berubah: Draft tetap privat
+            throw $e;
         }
 
-        if ($request->hasFile('model_file')) {
-            $this->deleteIfLocal($project->model_file);
-            $data['model_file'] = $this->storeModelFile($request->file('model_file'));
-        }
+        $failed = MediaFiles::sync([...$old, ...$project->refresh()->mediaValues()]);
 
-        if ($request->hasFile('video_file')) {
-            $this->deleteIfLocal($project->video_file);
-            $data['video_file'] = $this->publicUrl(
-                $request->file('video_file')->store('videos', 'public')
-            );
-        }
 
-        if ($request->hasFile('pdf_file')) {
-            $this->deleteIfLocal($project->pdf_file);
-            $data['pdf_file'] = $this->publicUrl(
-                $request->file('pdf_file')->store('project-pdfs', 'public')
-            );
-        }
-
-        $project->update($data);
-
-        return back()->with('success', 'Project updated successfully.');
+        return redirect()->route('admin.assets', self::filterKey($data['category']))
+            ->with('success', 'Perubahan aset disimpan.' . MediaFiles::note($failed));
     }
 
     public function destroy(Project $project)
     {
-        $this->deleteIfLocal($project->thumbnail);
-        $this->deleteIfLocal($project->model_file);
-        $this->deleteIfLocal($project->video_file);
-        $this->deleteIfLocal($project->pdf_file);
+        $files = $project->mediaValues();
 
         $project->delete();
-        return back()->with('success', 'Project deleted successfully!');
+        $failed = MediaFiles::sync($files); // file yang masih dipakai data lain dipertahankan
+
+        return back()->with('success', 'Aset dihapus.' . MediaFiles::note($failed));
+    }
+
+    /** File baru milik Draft langsung disimpan di disk privat. */
+    private function diskFor(string $status): string
+    {
+        if ($status !== 'Draft') {
+            return 'public';
+        }
+        MediaFiles::protectPrivateDisk();
+
+        return 'local';
     }
 
     /**
@@ -182,52 +223,43 @@ class ProjectController extends Controller
     }
 
     /**
-     * Delete a previously stored file IF it lives on our public disk
-     * (i.e. path is relative, not a remote http(s) URL).
-     */
-    protected function deleteIfLocal(?string $urlOrPath): void
-    {
-        if (!$urlOrPath) return;
-        if (preg_match('#^https?://#i', $urlOrPath)) return;
-
-        // Convert URL back to relative path
-        $relative = ltrim($urlOrPath, '/');
-        $marker = 'storage/';
-        if (str_contains($relative, $marker)) {
-            $relative = substr($relative, strpos($relative, $marker) + strlen($marker));
-        }
-
-        if (Storage::disk('public')->exists($relative)) {
-            Storage::disk('public')->delete($relative);
-        }
-    }
-
-    /**
      * Store a 3D model file. If it's a .blend and Blender CLI is available,
      * export to GLB. Otherwise store as-is.
      */
-    protected function storeModelFile($file): string
+    protected function storeModelFile($file, string $disk): string
     {
         $extension = strtolower($file->getClientOriginalExtension());
-        $filename  = time() . '_' . $file->getClientOriginalName();
-        $path      = $file->storeAs('models3d', $filename, 'public');
-        $absPath   = storage_path('app/public/' . $path);
-        $publicUrl = asset('storage/' . $path);
+        $safeName  = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'model';
+        $filename  = time() . '_' . Str::random(8) . '_' . $safeName . '.' . $extension;
+        $source = $file->getRealPath();
+        $blender = config('integrations.blender_path');
 
-        if ($extension === 'blend') {
-            $blenderPath = 'C:\\Program Files\\Blender Foundation\\Blender 3.6\\blender.exe';
-            if (file_exists($blenderPath)) {
-                $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-                $glbName      = time() . '_' . $originalName . '.glb';
-                $glbPath      = storage_path('app/public/models3d/' . $glbName);
-                $cmd = '"' . $blenderPath . '" --background "' . $absPath . '" --python-expr "import bpy; bpy.ops.export_scene.gltf(filepath=\'' . str_replace('\\', '/', $glbPath) . '\', export_format=\'GLB\')" 2>&1';
-                exec($cmd, $out, $rc);
-                if ($rc === 0 && file_exists($glbPath)) {
-                    $publicUrl = asset('storage/models3d/' . $glbName);
-                }
+        // Konversi .blend memakai file sementara; hanya hasil akhirnya yang disimpan
+        if ($extension === 'blend' && $blender && is_file($blender)) {
+            $base = sys_get_temp_dir().DIRECTORY_SEPARATOR.Str::random(16);
+            copy($source, $base.'.blend');
+            $script = "import bpy; bpy.ops.export_scene.gltf(filepath=r'".$base.".glb', export_format='GLB')";
+            exec(escapeshellarg($blender).' --background '.escapeshellarg($base.'.blend').' --python-expr '.escapeshellarg($script).' 2>&1', $out, $rc);
+            if ($rc === 0 && is_file($base.'.glb')) {
+                $source = $base.'.glb';
+                $filename = pathinfo($filename, PATHINFO_FILENAME).'.glb';
             }
         }
 
-        return $publicUrl;
+        $stream = fopen($source, 'r');
+        $path = 'models3d/'.$filename;
+        $saved = Storage::disk($disk)->writeStream($path, $stream);
+        if (is_resource($stream)) {
+            fclose($stream);
+        }
+        if (isset($base)) {
+            @unlink($base.'.blend');
+            @unlink($base.'.glb');
+        }
+        if (! $saved) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['model_file' => 'File gagal disimpan.']);
+        }
+
+        return asset('storage/'.$path);
     }
 }

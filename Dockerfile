@@ -17,6 +17,9 @@ RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 # Install PHP extensions (including pdo_pgsql for Render PostgreSQL)
 RUN docker-php-ext-install pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
 
+# Batas unggah mengikuti validasi aplikasi (video 100MB + model 50MB + PDF 20MB)
+RUN printf 'upload_max_filesize=100M\npost_max_size=200M\n' > /usr/local/etc/php/conf.d/uploads.ini
+
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 

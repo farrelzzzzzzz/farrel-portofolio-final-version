@@ -1,26 +1,11 @@
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8">@include('partials.favicon')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $magazine->title }} — Farrel Balapradhana</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        darkBg: '#0b0b0f',
-                        cardBg: '#13131a',
-                        cardBorder: '#232330',
-                        accentRed: '#e50914',
-                        accentRedHover: '#f40612',
-                    }
-                }
-            }
-        }
-    </script>
+    @include('partials.seo', ['title' => $magazine->title.' — Farrel Balapradhana', 'description' => $magazine->description, 'path' => '/magazine/'.$magazine->getKey(), 'image' => $magazine->cover_image_path ? asset('storage/'.$magazine->cover_image_path) : null, 'work' => $magazine->title])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
 </head>
 <body class="bg-darkBg text-gray-100 font-sans antialiased selection:bg-accentRed selection:text-white">
 
@@ -166,10 +151,10 @@
 
             @if(!empty($magazine->pdf_path))
                 <!-- Include PDF.js and StPageFlip CDN -->
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-                <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+                <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js" integrity="sha384-L4eWrYFdqQ+LoGA0MMuqLqzV13x7SKkQaqacy4MED8e815dS37tTKlO/6xBEUpZW" crossorigin="anonymous"></script>
                 <script>
-                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = '{{ asset('assets/pdfjs/pdf.worker.min.js') }}';
 
                     // Use the streaming endpoint so Laravel's BinaryFileResponse
                     // handles the request. We then convert it to a Blob URL so

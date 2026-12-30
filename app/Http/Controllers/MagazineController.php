@@ -3,11 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Magazine;
+use App\Services\MediaFiles;
+use App\Support\Uploads;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class MagazineController extends Controller
 {
+    use \App\Http\Controllers\Concerns\StoresUploads;
+
     public function portfolioIndex()
     {
         $magazines = Magazine::latest()->get();
@@ -16,13 +20,13 @@ class MagazineController extends Controller
 
     public function index()
     {
-        $magazines = Magazine::latest()->get();
-        return view('admin.magazines.index', compact('magazines'));
+        return redirect()->route('admin.assets', 'magazine');
     }
 
     public function create()
     {
-        return view('admin.magazines.create');
+        // Satu jalur tambah aset: form di dashboard
+        return redirect()->route('admin.dashboard', ['add' => 'magazine']);
     }
 
     public function store(Request $request)
@@ -30,24 +34,22 @@ class MagazineController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
-            'pdf' => 'required|mimes:pdf|max:30720',
-        ]);
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|'.Uploads::rule('magazine_cover'),
+            'pdf' => 'required|mimes:pdf|'.Uploads::rule('magazine_pdf'),
+        ], Uploads::messages(), Uploads::attributes());
 
-        $pdfPath = $request->file('pdf')->store('magazines', 'public');
-        $coverPath = null;
-        if ($request->hasFile('cover_image')) {
-            $coverPath = $request->file('cover_image')->store('magazines/covers', 'public');
-        }
+        $this->withNewFiles(function (array &$stored) use ($request) {
+            Magazine::create([
+                'title' => $request->title,
+                'description' => $request->description,
+                'pdf_path' => $this->storeUpload($request->file('pdf'), 'magazines', $stored),
+                'cover_image_path' => $request->hasFile('cover_image')
+                    ? $this->storeUpload($request->file('cover_image'), 'magazines/covers', $stored)
+                    : null,
+            ]);
+        });
 
-        Magazine::create([
-            'title' => $request->title,
-            'description' => $request->description,
-            'cover_image_path' => $coverPath,
-            'pdf_path' => $pdfPath,
-        ]);
-
-        return redirect()->route('admin.magazines.index')->with('success', 'Magazine uploaded successfully.');
+        return redirect()->route('admin.assets', 'magazine')->with('success', 'Majalah berhasil disimpan.');
     }
 
     public function edit(Magazine $magazine)
@@ -60,47 +62,41 @@ class MagazineController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
-            'pdf' => 'nullable|mimes:pdf|max:30720',
-        ]);
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|'.Uploads::rule('magazine_cover'),
+            'pdf' => 'nullable|mimes:pdf|'.Uploads::rule('magazine_pdf'),
+        ], Uploads::messages(), Uploads::attributes());
 
         $data = [
             'title' => $request->title,
             'description' => $request->description,
         ];
 
-        if ($request->hasFile('cover_image')) {
-            if ($magazine->cover_image_path && Storage::disk('public')->exists($magazine->cover_image_path)) {
-                Storage::disk('public')->delete($magazine->cover_image_path);
+        // Urutan aman: simpan file baru, perbarui database, baru hapus file lama
+        $old = [$magazine->cover_image_path, $magazine->pdf_path];
+        $this->withNewFiles(function (array &$stored) use ($request, $magazine, $data) {
+            if ($request->hasFile('cover_image')) {
+                $data['cover_image_path'] = $this->storeUpload($request->file('cover_image'), 'magazines/covers', $stored);
             }
-            $data['cover_image_path'] = $request->file('cover_image')->store('magazines/covers', 'public');
-        }
-
-        if ($request->hasFile('pdf')) {
-            if ($magazine->pdf_path && Storage::disk('public')->exists($magazine->pdf_path)) {
-                Storage::disk('public')->delete($magazine->pdf_path);
+            if ($request->hasFile('pdf')) {
+                $data['pdf_path'] = $this->storeUpload($request->file('pdf'), 'magazines', $stored);
             }
-            $data['pdf_path'] = $request->file('pdf')->store('magazines', 'public');
-        }
 
-        $magazine->update($data);
+            throw_unless($magazine->update($data), \RuntimeException::class, 'Majalah gagal disimpan.');
+        });
 
-        return redirect()->route('admin.magazines.index')->with('success', 'Magazine updated successfully.');
+        $failed = MediaFiles::sync($old);
+
+        return redirect()->route('admin.assets', 'magazine')->with('success', 'Perubahan majalah disimpan.' . MediaFiles::note($failed));
     }
 
     public function destroy(Magazine $magazine)
     {
-        if ($magazine->pdf_path && Storage::disk('public')->exists($magazine->pdf_path)) {
-            Storage::disk('public')->delete($magazine->pdf_path);
-        }
-
-        if ($magazine->cover_image_path && Storage::disk('public')->exists($magazine->cover_image_path)) {
-            Storage::disk('public')->delete($magazine->cover_image_path);
-        }
+        $files = [$magazine->pdf_path, $magazine->cover_image_path];
 
         $magazine->delete();
+        $failed = MediaFiles::sync($files);
 
-        return redirect()->route('admin.magazines.index')->with('success', 'Magazine deleted successfully.');
+        return back()->with('success', 'Majalah dihapus.' . MediaFiles::note($failed));
     }
 
     public function show(Magazine $magazine)
@@ -116,19 +112,8 @@ class MagazineController extends Controller
      */
     public function stream(Request $request, Magazine $magazine)
     {
-        $disk = Storage::disk('public');
+        abort_unless($magazine->pdf_path, 404, 'Magazine PDF not found.');
 
-        if (! $magazine->pdf_path || ! $disk->exists($magazine->pdf_path)) {
-            abort(404, 'Magazine PDF not found.');
-        }
-
-        $absolutePath = $disk->path($magazine->pdf_path);
-
-        return response()->file($absolutePath, [
-            'Content-Type'        => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.basename($absolutePath).'"',
-            'Accept-Ranges'       => 'bytes',
-            'Cache-Control'       => 'public, max-age=3600',
-        ]);
+        return \App\Services\MediaStream::respond($request, 'public', $magazine->pdf_path, ['Cache-Control' => 'public, max-age=3600']);
     }
 }
