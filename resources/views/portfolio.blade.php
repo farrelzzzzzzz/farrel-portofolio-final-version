@@ -75,6 +75,26 @@
             -webkit-backface-visibility: hidden;
         }
         .book-face-back { transform: rotateY(180deg); }
+        /* Publikasi: halaman selalu 1 : 1.414 */
+        .pub-card { min-width: 0; }
+        .pub-stage { padding: 1rem; }
+        .book-container { width: min(100%, 620px); aspect-ratio: 1.414 / 1; transition: transform 1s; }
+        @media (max-width: 767px) {
+            .pub-card { padding: 1rem; }
+            .pub-head { flex-direction: column; align-items: stretch; gap: .75rem; text-align: center; }
+            .pub-head h3 { font-size: 1.25rem; overflow-wrap: anywhere; }
+            .pub-nav { flex-wrap: wrap; justify-content: center; gap: .5rem; }
+            .pub-nav > * { margin: 0 !important; min-height: 40px; }
+            .pub-stage { padding: .75rem; }
+            .book-container { width: min(100%, 360px); aspect-ratio: 1 / 1.414; }
+            /* Satu halaman: lembar diratakan, hanya sisi aktif yang tampil */
+            .book-sheet { width: 100%; transform: none !important; transform-style: flat; transition: none; z-index: auto !important; }
+            .book-face { transform: none; visibility: hidden; transform-origin: left center; overflow-y: auto; }
+            .book-face.is-active { visibility: visible; z-index: 2; }
+            .book-face.turn-out { visibility: visible; z-index: 3; animation: pub-turn .7s ease-in forwards; }
+            .book-face.turn-in { visibility: visible; z-index: 3; animation: pub-turn .7s ease-out reverse; }
+        }
+        @keyframes pub-turn { to { transform: perspective(1600px) rotateY(-105deg); opacity: 0; } }
         
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #030305; }
@@ -1099,21 +1119,21 @@
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 lg:gap-12">
                 
                 <!-- Magazine 1 -->
-                <div class="glass-card rounded-3xl p-8 border border-borderSubtle shadow-2xl space-y-6">
-                    <div class="flex items-center justify-between">
+                <div class="pub-card glass-card rounded-3xl p-8 border border-borderSubtle shadow-2xl space-y-6">
+                    <div class="pub-head flex items-center justify-between">
                         <div>
                             <span class="text-xs font-mono text-neonRed uppercase font-bold">Publication #01</span>
                             <h3 class="text-2xl font-bold text-white mt-1">Cagar Magazine Issue #12</h3>
                         </div>
-                        <div class="flex items-center space-x-2">
+                        <div class="pub-nav flex items-center space-x-2">
                             <button onclick="prevPage1()" class="glass-card px-3 py-1.5 rounded-xl text-xs font-mono text-white border border-borderSubtle hover:bg-borderSubtle">{{ __('portfolio.content_076') }}</button>
-                            <span id="page-indicator-1" class="text-xs font-mono text-gray-400 px-2">{{ __('portfolio.content_077') }}</span>
+                            <button type="button" id="page-indicator-1" onclick="coverPage1()" class="text-xs font-mono text-gray-400 px-2">{{ __('portfolio.content_077') }}</button>
                             <button onclick="nextPage1()" class="bg-neonRed text-white px-3 py-1.5 rounded-xl text-xs font-mono font-bold">{{ __('portfolio.content_078') }}</button>
                         </div>
                     </div>
 
-                    <div class="relative w-full h-[320px] sm:h-[400px] md:h-[440px] bg-obsidian border border-borderSubtle rounded-2xl overflow-hidden flex items-center justify-center p-4 cursor-pointer" onclick="nextPage1()">
-                        <div class="relative w-full h-full max-w-lg book-container flex items-center justify-center" id="m1-book">
+                    <div class="pub-stage relative w-full bg-obsidian border border-borderSubtle rounded-2xl overflow-hidden flex items-center justify-center cursor-pointer" onclick="nextPage1()">
+                        <div class="relative book-container flex items-center justify-center" id="m1-book">
                                                                                                                         <div id="m1-sheet-1" class="book-sheet absolute right-0 w-1/2 h-full" style="z-index: 30;">
                                     <div class="book-face bg-gradient-to-br from-emerald-700 via-teal-800 to-black border-r border-borderSubtle p-6 flex flex-col justify-between">
                                         <div>
@@ -1343,21 +1363,21 @@
                 </div>
 
                 <!-- Magazine 2 -->
-                <div class="glass-card rounded-3xl p-8 border border-borderSubtle shadow-2xl space-y-6">
-                    <div class="flex items-center justify-between">
+                <div class="pub-card glass-card rounded-3xl p-8 border border-borderSubtle shadow-2xl space-y-6">
+                    <div class="pub-head flex items-center justify-between">
                         <div>
                             <span class="text-xs font-mono text-neonRed uppercase font-bold">Publication #02</span>
                             <h3 class="text-2xl font-bold text-white mt-1">Guitar Craft & Acoustics Mag</h3>
                         </div>
-                        <div class="flex items-center space-x-2">
+                        <div class="pub-nav flex items-center space-x-2">
                             <button onclick="prevPage2()" class="glass-card px-3 py-1.5 rounded-xl text-xs font-mono text-white border border-borderSubtle hover:bg-borderSubtle">{{ __('portfolio.content_076') }}</button>
-                            <span id="page-indicator-2" class="text-xs font-mono text-gray-400 px-2">{{ __('portfolio.content_077') }}</span>
+                            <button type="button" id="page-indicator-2" onclick="coverPage2()" class="text-xs font-mono text-gray-400 px-2">{{ __('portfolio.content_077') }}</button>
                             <button onclick="nextPage2()" class="bg-neonRed text-white px-3 py-1.5 rounded-xl text-xs font-mono font-bold">{{ __('portfolio.content_078') }}</button>
                         </div>
                     </div>
 
-                    <div class="relative w-full h-[320px] sm:h-[400px] md:h-[440px] bg-obsidian border border-borderSubtle rounded-2xl overflow-hidden flex items-center justify-center p-4 cursor-pointer" onclick="nextPage2()">
-                        <div class="relative w-full h-full max-w-lg book-container flex items-center justify-center" id="m2-book">
+                    <div class="pub-stage relative w-full bg-obsidian border border-borderSubtle rounded-2xl overflow-hidden flex items-center justify-center cursor-pointer" onclick="nextPage2()">
+                        <div class="relative book-container flex items-center justify-center" id="m2-book">
                                                                                                                         <div id="m2-sheet-1" class="book-sheet absolute right-0 w-1/2 h-full" style="z-index: 30;">
                                     <div class="book-face bg-gradient-to-br from-amber-600 via-orange-700 to-black border-r border-borderSubtle p-6 flex flex-col justify-between">
                                         <div>
@@ -2933,49 +2953,55 @@ function animateHero() {
 
     <!-- DUAL EDITORIAL LIBRARY -->
     <script>
-        const M1_TOTAL = 16;
-        const M2_TOTAL = 16;
-        let m1Sheet = 0;
-        function updateMag1() {
-            const indicator = document.getElementById('page-indicator-1');
-            if (m1Sheet === 0) { indicator.innerText = "Cover"; }
-            else if (m1Sheet === M1_TOTAL) { indicator.innerText = "Back Cover"; }
-            else { indicator.innerText = "Hal. " + (m1Sheet * 2 - 1) + "-" + (m1Sheet * 2); }
-            for (let i = 1; i <= M1_TOTAL; i++) {
-                const s = document.getElementById('m1-sheet-' + i);
-                if (!s) continue;
-                if (m1Sheet >= i) {
-                    s.classList.add('flipped');
-                    s.style.zIndex = 10 + i;
-                } else {
-                    s.classList.remove('flipped');
-                    s.style.zIndex = 30 - i;
+        const singlePage = matchMedia('(max-width: 767px)');
+        function magazine(n) {
+            const book = document.getElementById('m' + n + '-book');
+            const indicator = document.getElementById('page-indicator-' + n);
+            if (!book || !indicator) return { next() {}, prev() {}, cover() {} };
+            const sheets = [...book.querySelectorAll('.book-sheet')];
+            const faces = sheets.flatMap(s => [...s.querySelectorAll('.book-face')]);
+            let page = 0; // indeks sisi halaman, 0 = sampul depan
+            const spread = () => Math.ceil(page / 2); // jumlah lembar yang sudah dibalik
+            function render(from = page) {
+                const k = spread(), single = singlePage.matches;
+                sheets.forEach((s, i) => {
+                    s.classList.toggle('flipped', k > i);
+                    s.style.zIndex = k > i ? 11 + i : 29 - i;
+                });
+                faces.forEach((f, i) => {
+                    f.classList.remove('turn-in', 'turn-out');
+                    f.classList.toggle('is-active', i === page);
+                });
+                if (single && from !== page) {
+                    void book.offsetWidth; // ulangi animasi
+                    if (page > from) faces[from].classList.add('turn-out');
+                    else faces[page].classList.add('turn-in');
                 }
+                // Sampul tertutup digeser ke tengah
+                book.style.transform = single ? '' : k === 0 ? 'translateX(-25%)' : k === sheets.length ? 'translateX(25%)' : '';
+                const last = single ? page === faces.length - 1 : k === sheets.length;
+                indicator.innerText = page === 0 ? 'Cover' : last ? 'Back Cover'
+                    : single ? 'Hal. ' + page : 'Hal. ' + (k * 2 - 1) + '-' + (k * 2);
             }
+            function go(target) { const from = page; page = target; render(from); }
+            singlePage.addEventListener('change', () => render());
+            render();
+            return {
+                next() {
+                    const target = singlePage.matches ? page + 1 : spread() * 2 + 1;
+                    go(page >= faces.length - 1 ? 0 : Math.min(target, faces.length - 1));
+                },
+                prev() { go(Math.max(0, singlePage.matches ? page - 1 : spread() * 2 - 3)); },
+                cover() { go(0); },
+            };
         }
-        function nextPage1() { if (m1Sheet < M1_TOTAL) { m1Sheet++; updateMag1(); } else { m1Sheet = 0; updateMag1(); } }
-        function prevPage1() { if (m1Sheet > 0) { m1Sheet--; updateMag1(); } }
-
-        let m2Sheet = 0;
-        function updateMag2() {
-            const indicator = document.getElementById('page-indicator-2');
-            if (m2Sheet === 0) { indicator.innerText = "Cover"; }
-            else if (m2Sheet === M2_TOTAL) { indicator.innerText = "Back Cover"; }
-            else { indicator.innerText = "Hal. " + (m2Sheet * 2 - 1) + "-" + (m2Sheet * 2); }
-            for (let i = 1; i <= M2_TOTAL; i++) {
-                const s = document.getElementById('m2-sheet-' + i);
-                if (!s) continue;
-                if (m2Sheet >= i) {
-                    s.classList.add('flipped');
-                    s.style.zIndex = 10 + i;
-                } else {
-                    s.classList.remove('flipped');
-                    s.style.zIndex = 30 - i;
-                }
-            }
-        }
-        function nextPage2() { if (m2Sheet < M2_TOTAL) { m2Sheet++; updateMag2(); } else { m2Sheet = 0; updateMag2(); } }
-        function prevPage2() { if (m2Sheet > 0) { m2Sheet--; updateMag2(); } }
+        const mag1 = magazine(1), mag2 = magazine(2);
+        function nextPage1() { mag1.next(); }
+        function prevPage1() { mag1.prev(); }
+        function coverPage1() { mag1.cover(); }
+        function nextPage2() { mag2.next(); }
+        function prevPage2() { mag2.prev(); }
+        function coverPage2() { mag2.cover(); }
     </script>
 
     <script>

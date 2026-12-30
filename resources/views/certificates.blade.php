@@ -18,6 +18,32 @@
         .blur-\[140px\], .blur-\[160px\] { display: none; }
         .glass-card, header { backdrop-filter: none !important; }
     }</style>
+    <style>
+        /* Tablet: header turun agar tidak tertimpa tombol bahasa */
+        @media (min-width: 768px) and (max-width: 1023px) { header { top: 56px; } .cert-grid > div { min-width: 0; overflow-wrap: anywhere; } }
+        /* Khusus HP; desktop tidak berubah */
+        @media (max-width: 767px) {
+            header { top: 56px; left: 12px; right: 12px; border-radius: 1.25rem; }
+            header > div { height: auto; min-height: 64px; padding: 10px 12px; gap: 8px; }
+            header > div > a:first-child { flex: none; }
+            header > div > a:nth-child(2) { flex: 1; min-width: 0; justify-content: center; }
+            header > div > a:nth-child(2) > div { display: none; }
+            header > div > a:nth-child(2) > span { font-size: 11px; letter-spacing: .05em; text-align: center; }
+            header > div > div:last-child { flex: none; padding: 6px 8px; font-size: 9px; }
+            main { padding: 9.5rem 1rem 4rem; }
+            main > div:first-child { margin-bottom: 2.5rem; }
+            main h1 { font-size: clamp(1.75rem, 8.5vw, 2.5rem); line-height: 1.15; overflow-wrap: anywhere; }
+            .cert-grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+            .cert-grid > div { min-width: 0; padding: 1rem; overflow-wrap: anywhere; }
+            .cert-preview { aspect-ratio: 1.414 / 1; }
+            .cert-preview img { object-fit: contain; }
+            .cert-pdf-canvas { width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; }
+            .cert-meta { flex-wrap: wrap; gap: .5rem; }
+            .cert-actions { flex-direction: column; align-items: stretch; margin-top: 1rem; padding-top: 1rem; }
+            .cert-actions > a { flex: none; width: 100%; min-height: 48px; }
+            footer { padding-left: 1rem; padding-right: 1rem; }
+        }
+    </style>
 </head>
 <body class="bg-obsidian text-gray-100 font-sans antialiased selection:bg-neonRed selection:text-white relative overflow-x-hidden">
 <nav aria-label="Language selector" style="position:fixed;top:12px;right:14px;z-index:9999;display:flex;gap:4px;padding:5px 7px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(5,3,8,.88);backdrop-filter:blur(12px);font:700 11px monospace;">
@@ -66,14 +92,14 @@
             <p class="text-gray-400 text-sm font-light leading-relaxed">{{ __('portfolio.page_031') }}</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="cert-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             @forelse($certificates as $cert)
             <div class="glass-card rounded-3xl overflow-hidden border border-borderSubtle group hover:border-neonRed transition duration-500 flex flex-col justify-between shadow-2xl p-6 relative">
                 <!-- Absolute glowing accent badge -->
                 <div class="absolute -top-12 -right-12 w-28 h-28 bg-neonRed/10 rounded-full blur-2xl group-hover:bg-neonRed/20 transition duration-500 pointer-events-none"></div>
 
                 <div class="space-y-5 relative z-10">
-                    <div class="relative overflow-hidden aspect-video bg-obsidian rounded-2xl border border-borderSubtle flex items-center justify-center group-hover:border-neonRed/50 transition shadow-inner">
+                    <div class="cert-preview relative overflow-hidden aspect-video bg-obsidian rounded-2xl border border-borderSubtle flex items-center justify-center group-hover:border-neonRed/50 transition shadow-inner">
                         @if($cert->pdf_file || isset($cert->pdf_path))
                         <div class="absolute inset-0 w-full h-full bg-obsidian flex items-center justify-center overflow-hidden cursor-pointer" onclick="window.open(@js(asset('storage/' . ($cert->pdf_file ?? $cert->pdf_path))), '_blank')">
                             <canvas class="cert-pdf-canvas w-full h-full object-contain" data-pdf="{{ asset('storage/' . ($cert->pdf_file ?? $cert->pdf_path)) }}"></canvas>
@@ -93,7 +119,7 @@
                     </div>
 
                     <div class="space-y-2">
-                        <div class="flex items-center justify-between text-xs font-mono text-gray-400">
+                        <div class="cert-meta flex items-center justify-between text-xs font-mono text-gray-400">
                             <span class="text-neonRed font-bold uppercase tracking-wider bg-neonRed/10 px-2.5 py-1 rounded-lg border border-neonRed/20">{{ $cert->issuer }}</span>
                             <span class="bg-obsidian px-2.5 py-1 rounded-lg border border-borderSubtle font-mono text-gray-300">{{ $cert->date }}</span>
                         </div>
@@ -101,7 +127,7 @@
                     </div>
                 </div>
 
-                <div class="pt-6 mt-6 border-t border-borderSubtle flex items-center gap-3 relative z-10">
+                <div class="cert-actions pt-6 mt-6 border-t border-borderSubtle flex items-center gap-3 relative z-10">
                     @if($cert->pdf_file || isset($cert->pdf_path))
                     <a href="{{ asset('storage/' . ($cert->pdf_file ?? $cert->pdf_path)) }}" target="_blank" class="flex-1 bg-neonRed hover:bg-red-600 text-white py-3 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition flex items-center justify-center space-x-2 shadow-lg shadow-neonGlow group-hover:scale-[1.02]">
                         <span>{{ __('portfolio.page_033') }}</span>
@@ -155,14 +181,15 @@
                     const unscaledViewport = page.getViewport({ scale: 1 });
                     const scaleX = targetWidth / unscaledViewport.width;
                     const scaleY = targetHeight / unscaledViewport.height;
-                    const scale = Math.min(scaleX, scaleY);
+                    const sharp = window.innerWidth < 768 ? Math.min(window.devicePixelRatio || 1, 2) : 1; // tajam di layar HP
+                    const scale = Math.min(scaleX, scaleY) * sharp;
 
                     const scaledViewport = page.getViewport({ scale: scale });
 
                     canvas.width = scaledViewport.width;
                     canvas.height = scaledViewport.height;
-                    canvas.style.width = scaledViewport.width + 'px';
-                    canvas.style.height = scaledViewport.height + 'px';
+                    canvas.style.width = scaledViewport.width / sharp + 'px';
+                    canvas.style.height = scaledViewport.height / sharp + 'px';
 
                     const context = canvas.getContext('2d');
                     await page.render({ canvasContext: context, viewport: scaledViewport }).promise;

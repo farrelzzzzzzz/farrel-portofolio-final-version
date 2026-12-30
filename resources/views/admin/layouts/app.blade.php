@@ -61,10 +61,6 @@
                 $asset('certificate', 'fa-certificate', 'Certificates'),
                 $asset('website', 'fa-globe', 'Website Showcase'),
             ],
-            'Sistem' => [
-                ['settings', route('admin.settings'), 'fa-user-shield', 'Akun & Pemulihan'],
-                ['smtp', route('admin.smtp.setup'), 'fa-envelope', 'Email (SMTP)'],
-            ],
         ];
         // Data lama berkategori di luar daftar tetap dapat dijangkau
         if (\App\Models\Project::whereNotIn('category', array_values(\App\Http\Controllers\ProjectController::CATEGORY_MAP))->exists()) {

@@ -47,7 +47,7 @@
             </div>
 
             <!-- Interactive Magazine Viewer Section -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div id="viewer-card" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
                 <h2 class="text-xl font-bold text-white flex items-center gap-2">
                     <span>📖</span> Interactive Magazine Viewer (Flipbook)
                 </h2>
@@ -55,18 +55,14 @@
                 <div id="flipbook-container" class="w-full bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 border border-slate-800 rounded-xl flex flex-col items-center justify-center p-4 sm:p-6 relative min-h-[500px] shadow-inner">
 
                     <style>
-                        /* Pastikan setiap halaman PDF dirender sebagai portrait
-                           dan tidak melebar memenuhi viewport. Aspect ratio
-                           sudah dijaga via cappedWidth/cappedHeight di JS. */
-                        #flipbook .page,
-                        #flipbook .page canvas {
-                            display: block;
-                        }
-                        /* PageFlip memposisikan children absolut, jadi parent
-                           butuh dimensi tetap dan overflow yang terkontrol. */
-                        #flipbook {
-                            position: relative;
-                            overflow: visible;
+                        #flipbook-wrapper { overflow: auto; }
+                        #flipbook { flex: none; margin: 0 auto; }
+                        #flipbook .page { background: #fff; overflow: hidden; }
+                        #flipbook .page canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+                        #flipbook-container:fullscreen { overflow: auto; justify-content: flex-start; }
+                        @media (max-width: 767px) {
+                            #viewer-card { padding: .75rem; }
+                            #flipbook-container { padding: .5rem; min-height: 0; }
                         }
                     </style>
 
@@ -85,18 +81,20 @@
                     </div>
 
                     <!-- Flipbook Wrapper -->
-                    <div id="flipbook-wrapper" class="hidden w-full max-w-[1000px] mx-auto flex flex-col items-center justify-center overflow-hidden py-4 gap-4">
-                        <div id="flipbook" class="shadow-[0_30px_60px_-15px_rgba(0,0,0,0.7)] ring-1 ring-black/30 rounded-sm transition-transform duration-300 ease-out origin-center"></div>
+                    <div id="flipbook-wrapper" class="hidden w-full max-w-[1000px] mx-auto py-4">
+                        <div id="flipbook" class="shadow-[0_30px_60px_-15px_rgba(0,0,0,0.7)] ring-1 ring-black/30 rounded-sm"></div>
                     </div>
 
                     <!-- Zoom & Page Controls -->
                     <div id="flipbook-controls" class="hidden flex flex-col items-center justify-center gap-3 mt-2 pt-4 border-t border-slate-800/80 w-full">
                         <!-- Row 1: navigation (Previous / page-info / Next) -->
-                        <div class="flex items-center justify-center gap-3 w-full">
+                        <div class="flex flex-wrap items-center justify-center gap-3 w-full">
                             <button id="prev-page" aria-label="Previous page" class="group inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-red-600 border border-slate-700 hover:border-red-500 text-slate-200 hover:text-white text-sm font-medium rounded-full transition-all shadow-sm hover:shadow-md">
                                 <svg class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                                 <span>Previous</span>
                             </button>
+
+                            <button id="cover-page" type="button" class="inline-flex items-center px-4 py-2 bg-slate-900 hover:bg-red-600 border border-slate-700 text-slate-200 text-sm font-medium rounded-full">Cover</button>
 
                             <span id="page-info" class="text-sm font-medium text-slate-300 inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800/70 border border-slate-700 rounded-full">
                                 <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -177,7 +175,6 @@
                     const totalPageSpan = document.getElementById('total-page-num');
 
                     let pageFlip = null;
-                    let blobUrl = null;
 
                     (async function() {
                         try {
@@ -210,107 +207,47 @@
                                 );
                             }
 
-                            // ---- LANGKAH 5 / 6: feed pdf.js a Blob URL ----
-                            blobUrl = URL.createObjectURL(blob);
-                            console.log('[FLIPBOOK] getDocument started (blob URL)');
-                            const loadingTask = pdfjsLib.getDocument({
-                                url: blobUrl,
-                                withCredentials: false,
-                                disableRange: true,
-                                disableStream: true,
-                                disableAutoFetch: true
+                            const data = await blob.arrayBuffer();
+                            const pdfDoc = await pdfjsLib.getDocument({ data }).promise;
+                            const numPages = pdfDoc.numPages;
+                            totalPageSpan.textContent = numPages;
+
+                            const first = (await pdfDoc.getPage(1)).getViewport({ scale: 1 });
+                            const ratio = first.width / first.height; // rasio asli halaman
+
+                            const pages = Array.from({ length: numPages }, () => {
+                                const div = document.createElement('div');
+                                div.className = 'page';
+                                div.appendChild(document.createElement('canvas')).width = 0;
+                                return div;
                             });
 
-                            const pdfDoc = await loadingTask.promise;
-                            console.log('[FLIPBOOK] PDF LOADED:', pdfDoc.numPages, 'pages');
-
-                            const numPages = pdfDoc.numPages;
-                            totalPageSpan.textContent = Math.min(numPages, 10);
-
-                            // Ukuran A4 Portrait pas agar cover awal tampil sempurna di sisi kanan (single cover mode)
-                            const TARGET_SINGLE_WIDTH = 450;
-                            const TARGET_SINGLE_HEIGHT = 636;
-                            for (let i = 1; i <= Math.min(numPages, 10); i++) {
-                                const page = await pdfDoc.getPage(i);
-                                const baseViewport = page.getViewport({ scale: 1.0 });
-                                const renderScale = TARGET_SINGLE_WIDTH / baseViewport.width;
-                                const pageViewport = page.getViewport({ scale: renderScale });
-
-                                const canvas = document.createElement('canvas');
-                                const context = canvas.getContext('2d');
-                                canvas.height = pageViewport.height;
-                                canvas.width = pageViewport.width;
-
-                                await page.render({
-                                    canvasContext: context,
-                                    viewport: pageViewport
-                                }).promise;
-
-                                const pageDiv = document.createElement('div');
-                                pageDiv.className = 'page bg-white shadow-md overflow-hidden flex items-center justify-center';
-                                pageDiv.style.width = pageViewport.width + 'px';
-                                pageDiv.style.height = pageViewport.height + 'px';
-                                pageDiv.style.borderRadius = '2px';
-                                pageDiv.appendChild(canvas);
-
-                                flipbookElement.appendChild(pageDiv);
+                            // Hanya halaman di sekitar yang dirender, agar HP tidak kehabisan memori
+                            const rendered = new Set();
+                            let current = 0;
+                            let queue = Promise.resolve();
+                            function renderAround(index) {
+                                rendered.forEach(i => {
+                                    if (Math.abs(i - index) > 6) { pages[i].firstChild.width = 0; rendered.delete(i); }
+                                });
+                                [0, 1, -1, 2, -2, 3, -3].map(d => index + d)
+                                    .filter(i => i >= 0 && i < numPages)
+                                    .forEach(i => queue = queue.then(async () => {
+                                        if (rendered.has(i) || Math.abs(i - current) > 6) return;
+                                        const page = await pdfDoc.getPage(i + 1);
+                                        const scale = 1000 / page.getViewport({ scale: 1 }).width;
+                                        const viewport = page.getViewport({ scale });
+                                        const canvas = pages[i].firstChild;
+                                        canvas.width = viewport.width;
+                                        canvas.height = viewport.height;
+                                        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                                        rendered.add(i);
+                                    }).catch(e => console.error('[FLIPBOOK] render', i + 1, e)));
                             }
 
                             loadingElement.style.display = 'none';
                             wrapperElement.classList.remove('hidden');
                             controlsElement.classList.remove('hidden');
-
-                            const firstCanvas = flipbookElement.querySelector('.page canvas');
-                            const singleWidth = firstCanvas ? firstCanvas.width : 360;
-                            const singleHeight = firstCanvas ? firstCanvas.height : 510;
-
-                            const flipWidth = singleWidth * 2;
-                            const flipHeight = singleHeight;
-
-                            flipbookElement.style.width = flipWidth + 'px';
-                            flipbookElement.style.height = flipHeight + 'px';
-
-                            const MAX_SINGLE_WIDTH = 450;   // -> max spread 900
-                            const MAX_SINGLE_HEIGHT = 636;  // A4 Portrait ratio exact (450 * 1.414)
-                            let cappedWidth = Math.min(singleWidth, MAX_SINGLE_WIDTH);
-                            let cappedHeight = Math.min(singleHeight, MAX_SINGLE_HEIGHT);
-                            if (singleHeight > MAX_SINGLE_HEIGHT) {
-                                cappedWidth = singleWidth * (MAX_SINGLE_HEIGHT / singleHeight);
-                                cappedHeight = MAX_SINGLE_HEIGHT;
-                            }
-                            const cappedFlipWidth = cappedWidth * 2;
-                            const cappedFlipHeight = cappedHeight;
-
-                            pageFlip = new St.PageFlip(flipbookElement, {
-                                width: Math.round(cappedFlipWidth),
-                                height: Math.round(cappedFlipHeight),
-                                size: 'fixed',
-                                minWidth: 280,
-                                maxWidth: 2000,
-                                minHeight: 360,
-                                maxHeight: 1600,
-                                maxShadowOpacity: 0.35,
-                                showCover: true,
-                                mobileScrollSupport: true,
-                                usePortrait: false,
-                                startZIndex: 0,
-                                autoSize: false,
-                                flippingTime: 700
-                            });
-
-                            pageFlip.loadFromHTML(flipbookElement.querySelectorAll('.page'));
-
-                            pageFlip.on('flip', (e) => {
-                                currentPageSpan.textContent = e.data + 1;
-                            });
-
-                            // ============================================
-                            // ZOOM CONTROLS
-                            // ============================================
-                            const ZOOM_MIN = 0.5;
-                            const ZOOM_MAX = 2.5;
-                            const ZOOM_STEP = 0.15;
-                            let zoomLevel = 1.0;
 
                             const zoomInBtn = document.getElementById('zoom-in');
                             const zoomOutBtn = document.getElementById('zoom-out');
@@ -319,31 +256,56 @@
                             const fullscreenBtn = document.getElementById('fullscreen-btn');
                             const zoomLevelLabel = document.getElementById('zoom-level');
                             const flipbookContainer = document.getElementById('flipbook-container');
+                            const ZOOM_STEP = 0.15;
+                            let zoomLevel = 1;
+                            let layoutKey = '';
+
+                            function build() {
+                                const available = wrapperElement.clientWidth - 8;
+                                if (available <= 0) return;
+                                const spread = window.innerWidth >= 768 && available >= 600;
+                                const columns = spread ? 2 : 1;
+                                const maxHeight = Math.max(420, window.innerHeight * 0.85);
+                                const fit = Math.min(available / columns, maxHeight * ratio, 700);
+                                const width = Math.floor(fit * zoomLevel);
+                                const height = Math.floor(width / ratio);
+                                const key = [columns, width, height].join('x');
+                                if (key === layoutKey) return;
+                                layoutKey = key;
+
+                                if (pageFlip) pageFlip.destroy();
+                                const book = document.createElement('div');
+                                book.style.width = width * columns + 'px';
+                                book.style.height = height + 'px';
+                                flipbookElement.style.width = book.style.width;
+                                flipbookElement.style.height = book.style.height;
+                                flipbookElement.replaceChildren(book);
+                                pages.forEach(p => p.removeAttribute('style'));
+
+                                // width/height milik PageFlip = ukuran SATU halaman
+                                pageFlip = new St.PageFlip(book, {
+                                    width, height, size: 'fixed', autoSize: false,
+                                    usePortrait: !spread, showCover: true, startPage: current,
+                                    maxShadowOpacity: 0.35, mobileScrollSupport: true,
+                                    startZIndex: 0, flippingTime: 700
+                                });
+                                pageFlip.loadFromHTML(pages);
+                                pageFlip.on('flip', e => show(e.data));
+                                show(current);
+                            }
+
+                            function show(index) {
+                                current = index;
+                                currentPageSpan.textContent = index + 1;
+                                renderAround(index);
+                            }
 
                             function applyZoom(value) {
-                                zoomLevel = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value));
-                                flipbookElement.style.transform = `scale(${zoomLevel})`;
-                                flipbookElement.style.transformOrigin = 'center center';
-                                flipbookElement.style.marginTop = '0px';
-                                flipbookElement.style.marginBottom = '0px';
-                                flipbookElement.style.marginLeft = '0px';
-                                flipbookElement.style.marginRight = '0px';
-                                if (wrapperElement) {
-                                    wrapperElement.style.overflow = zoomLevel < 1.0 ? 'visible' : 'hidden';
-                                }
-                                if (zoomLevelLabel) zoomLevelLabel.textContent = Math.round(zoomLevel * 100) + '%';
+                                zoomLevel = Math.max(0.5, Math.min(2.5, value));
+                                zoomLevelLabel.textContent = Math.round(zoomLevel * 100) + '%';
+                                build();
                             }
-
-                            function fitToWidth() {
-                                if (!wrapperElement) return;
-                                const containerWidth = wrapperElement.clientWidth - 16;
-                                const naturalWidth = cappedFlipWidth;
-                                if (naturalWidth <= 0) return;
-                                let target = containerWidth / naturalWidth;
-                                if (target > 1) target = 1;
-                                target = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, target));
-                                applyZoom(target);
-                            }
+                            const fitToWidth = () => applyZoom(1);
 
                             function toggleFullscreen() {
                                 if (!document.fullscreenElement) {
@@ -371,9 +333,7 @@
                             if (zoomFitBtn) zoomFitBtn.addEventListener('click', fitToWidth);
                             if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
 
-                            document.addEventListener('fullscreenchange', () => {
-                                setTimeout(fitToWidth, 100);
-                            });
+                            document.addEventListener('fullscreenchange', () => setTimeout(build, 100));
 
                             // Keyboard shortcuts: + / = untuk zoom in, - untuk zoom out, 0 untuk reset, f untuk fit
                             document.addEventListener('keydown', (e) => {
@@ -405,45 +365,19 @@
                                 else applyZoom(zoomLevel - ZOOM_STEP);
                             }, { passive: false });
 
-                            // Auto fit-to-width on initial load (mobile-friendly)
-                            // Tunda sedikit agar layout settle
-                            setTimeout(() => {
-                                try { fitToWidth(); } catch (err) { /* ignore */ }
-                            }, 50);
+                            build();
 
-                            // Re-fit saat window berubah ukuran / orientation berubah
                             let resizeTimer = null;
-                            const onResize = () => {
-                                if (resizeTimer) clearTimeout(resizeTimer);
-                                resizeTimer = setTimeout(() => {
-                                    try { fitToWidth(); } catch (err) { /* ignore */ }
-                                }, 120);
-                            };
-                            window.addEventListener('resize', onResize);
-                            window.addEventListener('orientationchange', onResize);
-
-                            console.log('[FLIPBOOK] Render complete:', {
-                                numPages: pdfDoc.numPages,
-                                pageFlipReady: true,
-                                firstPageVisible: true,
-                                zoomReady: true
+                            window.addEventListener('resize', () => {
+                                clearTimeout(resizeTimer);
+                                resizeTimer = setTimeout(build, 200);
                             });
 
-                            // PDF sudah selesai dirender menjadi canvas dan PageFlip
-                            // sudah aktif. Blob URL tidak lagi dibutuhkan oleh PDF.js
-                            // (semua page object sudah di-decode), jadi aman di-revoke.
-                            if (blobUrl) {
-                                URL.revokeObjectURL(blobUrl);
-                                blobUrl = null;
-                                console.log('[FLIPBOOK] blobUrl revoked');
-                            }
-
-                            prevBtn.addEventListener('click', () => {
-                                pageFlip.flipPrev();
-                            });
-
-                            nextBtn.addEventListener('click', () => {
-                                pageFlip.flipNext();
+                            prevBtn.addEventListener('click', () => pageFlip.flipPrev());
+                            nextBtn.addEventListener('click', () => pageFlip.flipNext());
+                            document.getElementById('cover-page').addEventListener('click', () => {
+                                pageFlip.turnToPage(0);
+                                show(0);
                             });
 
                         } catch (error) {
