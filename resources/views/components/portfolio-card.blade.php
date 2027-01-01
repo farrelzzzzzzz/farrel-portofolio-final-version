@@ -19,12 +19,12 @@
 </div>
 @once
 <style>
-.pc{position:relative;display:flex;flex-direction:column;overflow:hidden;background:#0b0a12;border:1px solid #23232c;border-radius:24px;text-align:left;transition:transform 1.2s ease-in-out,border-color 1.2s}
+.pc{position:relative;display:flex;flex-direction:column;overflow:hidden;background:#0b0a12;border:1px solid #23232c;border-radius:24px;text-align:left;transition:transform .5s,border-color .5s}
 .pc[hidden]{display:none}.pc:hover,.pc:focus-within{transform:translateY(-8px);border-color:#ff1736}
 .pc-media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#12121c;display:grid;place-items:center}
-.pc-media>img,.pc-pdf{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform 2.5s ease-in-out}
+.pc-media>img,.pc-pdf{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .7s}
 .pc-pdf{display:flex;align-items:center;justify-content:center;background:#12121c}.pc-pdf canvas{max-width:100%;max-height:100%}
-.pc:hover .pc-media>img,.pc:hover .pc-pdf{transform:scale(1.06)}
+.pc:hover .pc-media>img,.pc:hover .pc-pdf{transform:scale(1.1)}
 .pc-ph{color:#6b7280;font:12px monospace}
 .pc-badge{position:absolute;top:1rem;left:1rem;max-width:calc(100% - 2rem);padding:.35rem 1rem;border:1px solid #23232c;border-radius:99px;background:rgba(5,3,8,.9);color:#ff1736;font:700 12px monospace}
 .pc-body{flex:1;display:flex;flex-direction:column;padding:1.75rem}

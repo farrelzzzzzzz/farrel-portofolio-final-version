@@ -52,6 +52,12 @@ Route::get('/certificates', function () {
     return view('certificates', compact('certificates'));
 })->name('certificates');
 
+Route::get('/certificates/{certificate}', function (Certificate $certificate) {
+    \App\Support\Views::hit('certificate', $certificate->id);
+
+    return view('certificate-show', compact('certificate'));
+})->whereNumber('certificate')->name('certificates.show');
+
 /*
 |--------------------------------------------------------------------------
 | MAGAZINE (DO NOT TOUCH — fixes IDM / HTTP 204 issue for PDF streaming)
