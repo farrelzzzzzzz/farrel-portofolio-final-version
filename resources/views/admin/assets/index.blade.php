@@ -7,15 +7,15 @@
     <style>
         .list-head{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
         .list-tools{display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1.5rem}
-        .list-tools input,.list-tools select{min-height:40px;padding:0 .85rem;background:#09090d;border:1px solid #25252d;border-radius:8px;color:#fff;font:inherit}
+        .list-tools input,.list-tools select{min-height:40px;padding:0 .85rem;background:var(--t-bg-09090d,#09090d);border:1px solid var(--t-bd-25252d,#25252d);border-radius:8px;color:var(--t-tx-fff,#fff);font:inherit}
         .list-tools input{flex:1;min-width:180px}
-        .list-empty{padding:3rem 1rem;text-align:center;border:1px dashed #2c2c36;border-radius:12px;color:#8b8b94}
+        .list-empty{padding:3rem 1rem;text-align:center;border:1px dashed var(--t-bd-2c2c36,#2c2c36);border-radius:12px;color:var(--t-tx-8b8b94,#8b8b94)}
         [hidden]{display:none!important}
     </style>
 
     <div class="admin-container">
         <div class="list-head">
-            <h1 class="admin-title">{{ $title }} <small style="font-size:1rem;color:#8b8b94">{{ $count }}</small></h1>
+            <h1 class="admin-title">{{ $title }} <small style="font-size:1rem;color:var(--t-tx-8b8b94,#8b8b94)">{{ $count }}</small></h1>
             @if ($type !== 'other')
                 <button type="button" class="filter-btn active" onclick="openModal('modal-add')">+ Tambah {{ $title }}</button>
             @endif

@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<style>.ws{max-width:760px;margin:2rem auto;padding:0 1rem;color:#eee}.ws li button:not(.af-btn),.ws .btn{background:#e50914;color:#fff;border:0;border-radius:8px;padding:.5rem 1rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.ws a:not(.btn):not(.af-btn){color:#ff6b6b}.ws li form{margin:0}.ws li button:disabled{opacity:.6;cursor:wait}.ws li{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:.75rem 0;border-bottom:1px solid #333}</style>
+<style>.ws{max-width:760px;margin:2rem auto;padding:0 1rem;color:var(--t-tx-eee,#eee)}.ws li button:not(.af-btn),.ws .btn{background:#e50914;color:#fff;border:0;border-radius:8px;padding:.5rem 1rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.ws a:not(.btn):not(.af-btn){color:var(--t-tx-ff6b6b,#ff6b6b)}.ws li form{margin:0}.ws li button:disabled{opacity:.6;cursor:wait}.ws li{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:.75rem 0;border-bottom:1px solid var(--t-bd-333,#333)}</style>
 <div class="ws">
     <p><a href="{{ route('admin.dashboard') }}">← Dashboard</a> · <a href="{{ route('showcase.index') }}" target="_blank">Halaman publik</a></p>
     @if ($edit)

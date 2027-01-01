@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">@include('partials.favicon')
+    <meta charset="UTF-8">@include('partials.favicon')@include('partials.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('partials.seo', ['title' => $magazine->title.' — Farrel Balapradhana', 'description' => $magazine->description, 'path' => '/magazine/'.$magazine->getKey(), 'image' => $magazine->cover_image_path ? asset('storage/'.$magazine->cover_image_path) : null, 'work' => $magazine->title])
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -15,7 +15,7 @@
                 <i class="fa-solid fa-arrow-left text-sm text-accentRed"></i>
                 <span>Kembali ke Beranda</span>
             </a>
-            <a href="{{ route('portfolio.index') }}" class="text-2xl font-black tracking-wider text-white">FARREL<span class="text-accentRed">.</span></a>
+            <div class="flex items-center gap-3">@include('partials.theme-toggle')<a href="{{ route('portfolio.index') }}" class="text-2xl font-black tracking-wider text-white">FARREL<span class="text-accentRed">.</span></a></div>
         </div>
     </header>
 

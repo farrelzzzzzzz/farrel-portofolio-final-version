@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <meta charset="UTF-8">@include('partials.favicon')
+    <meta charset="UTF-8">@include('partials.favicon')@include('partials.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('partials.seo', ['title' => __('portfolio.page_026'), 'description' => __('portfolio.seo_cert_desc'), 'path' => '/certificates'])
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -9,9 +9,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
     <style>
         .glass-card {
-            background: rgba(12, 12, 19, 0.85);
+            background: var(--t-bg-rgba-12-12-19-0p85,rgba(12, 12, 19, 0.85));
             backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--t-bd-rgba-255-255-255-0p07,rgba(255, 255, 255, 0.07));
         }
     </style>
     <style>@media (max-width: 768px) {
@@ -46,9 +46,9 @@
     </style>
 </head>
 <body class="bg-obsidian text-gray-100 font-sans antialiased selection:bg-neonRed selection:text-white relative overflow-x-hidden">
-<nav aria-label="Language selector" style="position:fixed;top:12px;right:14px;z-index:9999;display:flex;gap:4px;padding:5px 7px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(5,3,8,.88);backdrop-filter:blur(12px);font:700 11px monospace;">
-    <a href="{{ route('locale.switch', ['lang' => 'id']) }}" lang="id" style="padding:5px 8px;border-radius:6px;text-decoration:none;color:{{ app()->getLocale() === 'id' ? '#fff' : '#9ca3af' }};background:{{ app()->getLocale() === 'id' ? '#ff1736' : 'transparent' }};">ID</a>
-    <a href="{{ route('locale.switch', ['lang' => 'en']) }}" lang="en" style="padding:5px 8px;border-radius:6px;text-decoration:none;color:{{ app()->getLocale() === 'en' ? '#fff' : '#9ca3af' }};background:{{ app()->getLocale() === 'en' ? '#ff1736' : 'transparent' }};">EN</a>
+<nav aria-label="Language selector" style="position:fixed;top:12px;right:14px;z-index:9999;display:flex;gap:4px;padding:5px 7px;border:1px solid var(--t-bd-rgba-255-255-255-p18,rgba(255,255,255,.18));border-radius:10px;background:var(--t-bg-rgba-5-3-8-p88,rgba(5,3,8,.88));backdrop-filter:blur(12px);font:700 11px monospace;">
+    <a href="{{ route('locale.switch', ['lang' => 'id']) }}" lang="id" style="padding:5px 8px;border-radius:6px;text-decoration:none;color:{{ app()->getLocale() === 'id' ? '#fff' : 'var(--t-tx-9ca3af,#9ca3af)' }};background:{{ app()->getLocale() === 'id' ? '#ff1736' : 'transparent' }};">ID</a>
+    <a href="{{ route('locale.switch', ['lang' => 'en']) }}" lang="en" style="padding:5px 8px;border-radius:6px;text-decoration:none;color:{{ app()->getLocale() === 'en' ? '#fff' : 'var(--t-tx-9ca3af,#9ca3af)' }};background:{{ app()->getLocale() === 'en' ? '#ff1736' : 'transparent' }};">EN</a>
 </nav>
 
 
@@ -74,9 +74,12 @@
                 <span class="text-sm font-black tracking-widest text-white font-mono">FARREL BALAPRADHANA</span>
             </a>
 
-            <div class="flex items-center space-x-2 text-[10px] font-mono text-gray-400 bg-obsidian border border-borderSubtle px-3 py-1.5 rounded-xl">
+            <div class="flex items-center gap-2">
+                @include('partials.theme-toggle')
+                <div class="hidden md:flex items-center space-x-2 text-[10px] font-mono text-gray-400 bg-obsidian border border-borderSubtle px-3 py-1.5 rounded-xl">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                 <span>{{ __('portfolio.page_028') }}</span>
+            </div>
             </div>
         </div>
     </header>

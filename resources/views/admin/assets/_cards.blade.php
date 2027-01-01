@@ -9,7 +9,7 @@
                         @if($proj->thumbnail)
                             <img loading="lazy" decoding="async" src="{{ $proj->thumbnail }}" class="asset-thumb" alt="{{ $proj->title }}">
                         @else
-                            <div class="asset-thumb" style="display:flex;align-items:center;justify-content:center;color:#52525b;font-size:0.75rem;background:#13131a;">No thumbnail</div>
+                            <div class="asset-thumb" style="display:flex;align-items:center;justify-content:center;color:#52525b;font-size:0.75rem;background:var(--t-bg-13131a,#13131a);">No thumbnail</div>
                         @endif
                         <div class="asset-body">
                             <div>
@@ -38,7 +38,7 @@
                         @if($mag->cover_image_path)
                             <img loading="lazy" decoding="async" src="{{ preg_match('#^https?://#i', $mag->cover_image_path) ? $mag->cover_image_path : asset('storage/' . ltrim($mag->cover_image_path, '/')) }}" class="asset-thumb" alt="{{ $mag->title }}">
                         @else
-                            <div class="asset-thumb" style="display:flex;align-items:center;justify-content:center;color:#52525b;font-size:0.75rem;background:#13131a;">No cover</div>
+                            <div class="asset-thumb" style="display:flex;align-items:center;justify-content:center;color:#52525b;font-size:0.75rem;background:var(--t-bg-13131a,#13131a);">No cover</div>
                         @endif
                         <div class="asset-body">
                             <div>
@@ -98,7 +98,7 @@
                                 <canvas class="cert-pdf-canvas w-full h-full object-contain" data-pdf="{{ asset('storage/' . ($cert->pdf_file ?? $cert->pdf_path)) }}"></canvas>
                             </div>
                         @else
-                            <div class="asset-thumb" style="display:flex;align-items:center;justify-content:center;color:#52525b;font-size:0.75rem;background:#13131a;">No image</div>
+                            <div class="asset-thumb" style="display:flex;align-items:center;justify-content:center;color:#52525b;font-size:0.75rem;background:var(--t-bg-13131a,#13131a);">No image</div>
                         @endif
                         <div class="asset-body">
                             <div>

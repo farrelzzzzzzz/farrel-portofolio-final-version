@@ -102,7 +102,7 @@
                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Nomor WhatsApp Aktif</label>
                     <input type="text" name="admin_whatsapp" value="{{ $settings['admin_whatsapp'] }}" required
                         placeholder="6289666882598"
-                        style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                        style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                         class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500 transition font-mono">
                     <p class="text-[11px] text-gray-500">Awali 62 (contoh: 6289666882598 atau 08...).</p>
                 </div>
@@ -111,7 +111,7 @@
                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Label Tampilan WhatsApp</label>
                     <input type="text" name="admin_whatsapp_label" value="{{ $settings['admin_whatsapp_label'] }}" required
                         placeholder="089666882598"
-                        style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                        style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                         class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500 transition font-mono">
                     <p class="text-[11px] text-gray-500">Format yang dibaca pengunjung pada tombol.</p>
                 </div>
@@ -121,7 +121,7 @@
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Email Pemulihan</label>
                 <input type="email" name="admin_email" value="{{ $settings['admin_email'] }}" required
                     placeholder="admin@farrel.com"
-                    style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                    style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                     class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500 transition font-mono">
             </div>
 
@@ -129,7 +129,7 @@
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Fonnte API Token (Opsional - untuk kirim OTP via WhatsApp)</label>
                 <input type="password" name="fonnte_token" autocomplete="new-password"
                     placeholder="{{ $settings['has_fonnte_token'] ? 'Tersimpan. Kosongkan jika tidak diganti' : 'Belum diisi' }}"
-                    style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                    style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                     class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500 transition font-mono">
                 <p class="text-[10px] text-gray-500">Dapatkan token gratis di <a href="https://fonnte.com" target="_blank" class="text-emerald-400 underline">fonnte.com</a>. Disimpan terenkripsi.</p>
                 @if($settings['has_fonnte_token'])
@@ -140,7 +140,7 @@
             <div class="space-y-2">
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password Saat Ini (Wajib)</label>
                 <input type="password" name="current_password" required autocomplete="current-password"
-                    style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                    style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                     class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition">
             </div>
 
@@ -172,7 +172,7 @@
             <div class="space-y-2">
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Email Login Admin</label>
                 <input type="email" name="login_email" value="{{ auth()->user()->email }}" required
-                    style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                    style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                     class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition font-mono">
             </div>
 
@@ -181,7 +181,7 @@
                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password Saat Ini (Wajib)</label>
                     <input type="password" name="current_password" required
                         placeholder="Masukkan password lama"
-                        style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                        style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                         class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition">
                 </div>
 
@@ -189,7 +189,7 @@
                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password Baru (Min. 12: huruf besar, kecil, angka)</label>
                     <input type="password" name="new_password"
                         placeholder="Kosongkan jika tidak diubah"
-                        style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                        style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                         class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition">
                 </div>
             </div>
@@ -198,7 +198,7 @@
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Konfirmasi Password Baru</label>
                 <input type="password" name="new_password_confirmation"
                         placeholder="Ulangi password baru"
-                        style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                        style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                         class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition">
             </div>
 

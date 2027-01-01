@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">@include('partials.favicon')
+    <meta charset="UTF-8">@include('partials.favicon')@include('partials.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Setup SMTP Gmail — Farrel Admin</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -50,7 +50,7 @@
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Alamat Gmail Pengirim</label>
                 <input type="email" name="mail_username" value="{{ $config['mail_username'] ?? '' }}" required
                     placeholder="farrelbalapradhana@gmail.com"
-                    style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                    style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                     class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition font-mono">
                 <p class="text-[10px] text-gray-500">Gmail yang Anda gunakan untuk mengirim email OTP.</p>
             </div>
@@ -59,7 +59,7 @@
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Google App Password (16 Karakter)</label>
                 <input type="password" name="mail_password" autocomplete="new-password" @required(!$hasPassword)
                     placeholder="{{ $hasPassword ? 'Tersimpan. Kosongkan jika tidak diganti' : 'abcd efgh ijkl mnop' }}"
-                    style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                    style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                     class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition font-mono">
                 <p class="text-[10px] text-gray-500">App Password 16 karakter dari Google (bukan password Gmail Anda).</p>
             </div>
@@ -68,7 +68,7 @@
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Nama Pengirim (Opsional)</label>
                 <input type="text" name="mail_from_name" value="{{ $config['mail_from_name'] ?? 'Farrel Admin' }}"
                     placeholder="Farrel Admin"
-                    style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                    style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                     class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition">
             </div>
 
@@ -80,7 +80,7 @@
             <div class="space-y-2">
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password Saat Ini (Wajib)</label>
                 <input type="password" name="current_password" required autocomplete="current-password"
-                    style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                    style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                     class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentRed transition">
             </div>
 
@@ -94,5 +94,6 @@
         </form>
     </div>
 
+@include('partials.theme-toggle', ['class' => 'theme-toggle-float'])
 </body>
 </html>

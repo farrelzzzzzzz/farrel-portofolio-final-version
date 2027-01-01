@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
-<meta charset="utf-8">@include('partials.favicon')<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">@include('partials.favicon')@include('partials.theme')<meta name="viewport" content="width=device-width,initial-scale=1">
 @include('partials.seo', ['title' => $certificate->title.' — Farrel Balapradhana', 'description' => $certificate->issuer.' '.$certificate->date, 'path' => '/certificates/'.$certificate->id])
-<style>*{box-sizing:border-box}body{margin:0;background:#030305;color:#f3f4f6;font-family:'Instrument Sans',system-ui,sans-serif}main{max-width:960px;margin:auto;padding:2rem 1rem 3rem}a{color:#ff1736}img,iframe{display:block;width:100%;border:1px solid #23232c;border-radius:16px}iframe{height:75vh;background:#fff}.act{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.5rem 0}.act a,.act button{display:inline-flex;align-items:center;min-height:44px;padding:0 1.25rem;border:1px solid #ff1736;border-radius:10px;background:none;color:#ff1736;font:700 .9rem inherit;text-decoration:none;cursor:pointer}</style>
+<style>*{box-sizing:border-box}body{margin:0;background:var(--t-bg-030305,#030305);color:var(--t-tx-f3f4f6,#f3f4f6);font-family:'Instrument Sans',system-ui,sans-serif}main{max-width:960px;margin:auto;padding:2rem 1rem 3rem}a{color:var(--t-tx-ff1736,#ff1736)}img,iframe{display:block;width:100%;border:1px solid var(--t-bd-23232c,#23232c);border-radius:16px}iframe{height:75vh;background:#fff}.act{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.5rem 0}.act a,.act button{display:inline-flex;align-items:center;min-height:44px;padding:0 1.25rem;border:1px solid #ff1736;border-radius:10px;background:none;color:var(--t-tx-ff1736,#ff1736);font:700 .9rem inherit;text-decoration:none;cursor:pointer}</style>
 </head>
 <body>
 @php($pdf = $certificate->pdf_file ? asset('storage/'.$certificate->pdf_file) : null)
@@ -26,5 +26,6 @@ document.getElementById('pdf-btn')?.addEventListener('click', e => {
     document.querySelector('main').append(f); e.target.remove();
 });
 </script>
+@include('partials.theme-toggle', ['class' => 'theme-toggle-float'])
 </body>
 </html>

@@ -6,9 +6,9 @@
     <p><a class="af-btn af-primary" href="{{ route('admin.dashboard', ['add' => 'magazine']) }}">+ Tambah Magazine</a></p>
     <div class="ad-card">
         @forelse($magazines as $magazine)
-            <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;padding:.75rem 0;border-bottom:1px solid #23232c">
+            <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--t-bd-23232c,#23232c)">
                 <div style="flex:1;min-width:180px;overflow-wrap:anywhere">
-                    <strong style="color:#fff">{{ $magazine->title }}</strong>
+                    <strong style="color:var(--t-tx-fff,#fff)">{{ $magazine->title }}</strong>
                     <div class="af-hint">{{ Str::limit($magazine->description, 100) }}</div>
                 </div>
                 <a class="af-btn" href="{{ route('magazine.show', $magazine) }}" target="_blank">View</a>

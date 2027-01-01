@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">@include('partials.favicon')
+    <meta charset="UTF-8">@include('partials.favicon')@include('partials.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reset via WhatsApp — Farrel Admin</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -50,7 +50,7 @@
                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">Email Akun Admin</label>
                 <input type="email" name="email" value="{{ old('email') }}" required autofocus
                     placeholder="admin@farrel.com"
-                    style="background-color: #0b0b0f !important; color: #ffffff !important; border: 1px solid #232330 !important;"
+                    style="background-color: var(--t-bg-0b0b0f,#0b0b0f) !important; color: var(--t-tx-ffffff,#ffffff) !important; border: 1px solid var(--t-bd-232330,#232330) !important;"
                     class="w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500 transition">
             </div>
 
@@ -65,5 +65,6 @@
         </div>
     </div>
 
+@include('partials.theme-toggle', ['class' => 'theme-toggle-float'])
 </body>
 </html>

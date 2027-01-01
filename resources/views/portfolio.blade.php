@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth" style="background-color: #050308;">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth" style="background-color: var(--t-bg-050308,#050308);">
 <head>
-    <meta charset="UTF-8">@include('partials.favicon')
+    <meta charset="UTF-8">@include('partials.favicon')@include('partials.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('partials.seo', ['title' => __('portfolio.seo_home_title'), 'description' => __('portfolio.seo_home_desc')])
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -97,31 +97,31 @@
         @keyframes pub-turn { to { transform: perspective(1600px) rotateY(-105deg); opacity: 0; } }
         
         ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #030305; }
-        ::-webkit-scrollbar-thumb { background: #1b1b29; border-radius: 3px; }
+        ::-webkit-scrollbar-track { background: var(--t-bg-030305,#030305); }
+        ::-webkit-scrollbar-thumb { background: var(--t-bg-1b1b29,#1b1b29); border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #ff1736; }
 
         @keyframes bgGradientShift {
-            0%   { background-color: #0d0814; filter: hue-rotate(0deg); }
-            10%  { background-color: #1a0f2e; filter: hue-rotate(36deg); }
-            20%  { background-color: #0e1e38; filter: hue-rotate(72deg); }
-            30%  { background-color: #240e3c; filter: hue-rotate(108deg); }
-            40%  { background-color: #0e2840; filter: hue-rotate(144deg); }
-            50%  { background-color: #201035; filter: hue-rotate(180deg); }
-            60%  { background-color: #151a3a; filter: hue-rotate(216deg); }
-            70%  { background-color: #2d0d2b; filter: hue-rotate(252deg); }
-            80%  { background-color: #0c2635; filter: hue-rotate(288deg); }
-            90%  { background-color: #1d0928; filter: hue-rotate(324deg); }
-            100% { background-color: #0d0814; filter: hue-rotate(360deg); }
+            0%   { background-color: var(--t-bg-0d0814,#0d0814); filter: hue-rotate(0deg); }
+            10%  { background-color: var(--t-bg-1a0f2e,#1a0f2e); filter: hue-rotate(36deg); }
+            20%  { background-color: var(--t-bg-0e1e38,#0e1e38); filter: hue-rotate(72deg); }
+            30%  { background-color: var(--t-bg-240e3c,#240e3c); filter: hue-rotate(108deg); }
+            40%  { background-color: var(--t-bg-0e2840,#0e2840); filter: hue-rotate(144deg); }
+            50%  { background-color: var(--t-bg-201035,#201035); filter: hue-rotate(180deg); }
+            60%  { background-color: var(--t-bg-151a3a,#151a3a); filter: hue-rotate(216deg); }
+            70%  { background-color: var(--t-bg-2d0d2b,#2d0d2b); filter: hue-rotate(252deg); }
+            80%  { background-color: var(--t-bg-0c2635,#0c2635); filter: hue-rotate(288deg); }
+            90%  { background-color: var(--t-bg-1d0928,#1d0928); filter: hue-rotate(324deg); }
+            100% { background-color: var(--t-bg-0d0814,#0d0814); filter: hue-rotate(360deg); }
         }
         .animated-bg {
-            background-color: #050308;
+            background-color: var(--t-bg-050308,#050308);
         }
         .animated-bg::before {
             content: "";
             position: fixed;
             inset: 0;
-            background-image: linear-gradient(125deg, rgba(13,8,20,0.9), rgba(26,15,46,0.9), rgba(14,30,56,0.9), rgba(36,14,60,0.9));
+            background-image: linear-gradient(125deg, var(--t-bg-rgba-13-8-20-0p9,rgba(13,8,20,0.9)), var(--t-bg-rgba-26-15-46-0p9,rgba(26,15,46,0.9)), var(--t-bg-rgba-14-30-56-0p9,rgba(14,30,56,0.9)), var(--t-bg-rgba-36-14-60-0p9,rgba(36,14,60,0.9)));
             background-size: 400% 400%;
             animation: bgGradientShift 10s steps(10, end) infinite;
             z-index: -999;
@@ -133,7 +133,7 @@
     .animated-bg::before {
         animation: none !important;
         background-image: none !important;
-        background-color: #050308 !important;
+        background-color: var(--t-bg-050308,#050308) !important;
    	 }
 	}
 
@@ -179,10 +179,10 @@
         }
 
         .glass-card {
-            background: rgba(12, 12, 19, 0.85);
+            background: var(--t-bg-rgba-12-12-19-0p85,rgba(12, 12, 19, 0.85));
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--t-bd-rgba-255-255-255-0p07,rgba(255, 255, 255, 0.07));
         }
         .text-glow {
             text-shadow: 0 0 30px rgba(255, 23, 54, 0.5);
@@ -192,7 +192,7 @@
         #preloader {
             position: fixed;
             inset: 0;
-            background: #030305;
+            background: var(--t-bg-030305,#030305);
             z-index: 99998;
             display: flex;
             flex-direction: column;
@@ -211,7 +211,7 @@
         .lite .animate-gradient-text { animation: none !important; }
         .lite .mesh-1, .lite .mesh-2, .lite .mesh-3, .lite .mesh-4 { filter: blur(60px); }
         .lite .glass-card, .lite header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-        .lite header { background-color: rgba(3, 3, 5, 0.96); }
+        .lite header { background-color: var(--t-bg-rgba-3-3-5-0p96,rgba(3, 3, 5, 0.96)); }
         .lite { scroll-behavior: auto; }
     </style>
 <style>.pcard{position:relative}.card-link::after{content:"";position:absolute;inset:0;z-index:30}</style>
@@ -226,10 +226,10 @@
         <div class="mesh-4 absolute -bottom-[25%] right-[10%] w-[80vw] h-[80vw] rounded-full bg-gradient-to-tl from-blue-800/40 via-purple-800/25 to-transparent blur-[170px]"></div>
 
         <!-- Base Cinematic Lighting Overlay -->
-        <div class="absolute inset-0" style="background-image: radial-gradient(ellipse at top, rgba(88,28,135,0.3), rgba(13,8,20,0.75), #08050e);"></div>
+        <div class="absolute inset-0" style="background-image: radial-gradient(ellipse at top, rgba(88,28,135,0.3), var(--t-bg-rgba-13-8-20-0p75,rgba(13,8,20,0.75)), var(--t-bg-08050e,#08050e));"></div>
 
         <!-- 2. Subtle Perspective Digital Grid Texture -->
-        <div class="absolute inset-0 opacity-[0.14]" style="background-image: linear-gradient(to right, rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.15) 1px, transparent 1px); background-size: 70px 70px; mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 60%, transparent 100%);"></div>
+        <div class="absolute inset-0 opacity-[0.14]" style="background-image: linear-gradient(to right, var(--t-bg-rgba-255-255-255-0p15,rgba(255,255,255,0.15)) 1px, transparent 1px), linear-gradient(to bottom, var(--t-bg-rgba-255-255-255-0p15,rgba(255,255,255,0.15)) 1px, transparent 1px); background-size: 70px 70px; mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 60%, transparent 100%);"></div>
 
         <!-- 3. Abstract Flowing Curved Lines -->
         <svg class="absolute inset-0 w-full h-full opacity-55" xmlns="http://www.w3.org/2000/svg">
@@ -378,7 +378,7 @@
                 </div>
             </a>
             
-            <nav class="hidden xl:flex items-center space-x-1.5 glass-card px-4 py-2 rounded-full border border-borderSubtle text-[11px] font-mono uppercase tracking-widest text-gray-300">
+            <nav class="site-nav hidden xl:flex items-center space-x-1.5 glass-card px-4 py-2 rounded-full border border-borderSubtle text-[11px] font-mono uppercase tracking-widest text-gray-300">
                 <a href="#home" class="px-4 py-2 rounded-full hover:text-white hover:bg-neonRed/20 hover:shadow-[0_0_15px_rgba(255,59,48,0.3)] transition-all duration-300">{{ __('portfolio.nav_overview') }}</a>
                 <a href="#about" class="px-4 py-2 rounded-full hover:text-white hover:bg-neonRed/20 hover:shadow-[0_0_15px_rgba(255,59,48,0.3)] transition-all duration-300">{{ __('portfolio.nav_about') }}</a>
                 <a href="#music-production" class="px-4 py-2 rounded-full hover:text-white hover:bg-amber-400/20 hover:shadow-[0_0_15px_rgba(251,191,36,0.3)] transition-all duration-300">{{ __('portfolio.nav_music') }}</a>
@@ -390,13 +390,14 @@
             </nav>
 
             <div class="flex items-center space-x-2 sm:space-x-4">
+                @include('partials.theme-toggle')
                 <!-- LANGUAGE SWITCHER -->
                 <div class="flex items-center space-x-1 bg-obsidian border border-borderSubtle px-2 py-1 rounded-xl text-[11px] font-mono">
                     <a href="{{ route('locale.switch', ['lang' => 'id']) }}" aria-label="{{ __('portfolio.switch_to_id') }}" lang="id" @class(['px-2 py-1 rounded-lg transition font-bold bg-neonRed text-white' => app()->getLocale() === 'id', 'text-gray-400 hover:text-white' => app()->getLocale() !== 'id'])>ID</a>
                     <a href="{{ route('locale.switch', ['lang' => 'en']) }}" aria-label="{{ __('portfolio.switch_to_en') }}" lang="en" @class(['px-2 py-1 rounded-lg transition font-bold bg-neonRed text-white' => app()->getLocale() === 'en', 'text-gray-400 hover:text-white' => app()->getLocale() !== 'en'])>EN</a>
                 </div>
 
-                <div class="hidden md:flex items-center space-x-2 text-[10px] font-mono text-gray-400 bg-obsidian border border-borderSubtle px-3.5 py-2 rounded-xl">
+                <div class="site-status hidden md:flex items-center space-x-2 text-[10px] font-mono text-gray-400 bg-obsidian border border-borderSubtle px-3.5 py-2 rounded-xl">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                     <span>{{ __('portfolio.content_002') }}</span>
                 </div>
