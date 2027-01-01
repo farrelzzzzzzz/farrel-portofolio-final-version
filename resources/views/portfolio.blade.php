@@ -1630,88 +1630,24 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                @php($views = \App\Support\Views::all())
                 {{-- Projects --}}
                 @if($category !== 'Magazine')
                 @forelse($projects as $project)
-                <div class="pcard glass-card border border-borderSubtle rounded-3xl overflow-hidden group hover:border-neonRed transition duration-500 flex flex-col justify-between shadow-2xl hover:-translate-y-2">
-                    <div>
-                        <div class="relative overflow-hidden aspect-video">
-                            @if($project->thumbnail)
-                                <img loading="lazy" decoding="async" src="{{ $project->thumbnail }}" alt="{{ $project->title }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
-                            @else
-                                <div class="w-full h-full bg-obsidian flex items-center justify-center text-xs font-mono text-gray-500">{{ $project->category }}</div>
-                            @endif
-                            <div class="absolute top-4 left-4 bg-obsidian/90 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-mono font-bold text-neonRed border border-borderSubtle shadow-lg z-20">
-                                {{ $project->category }}
-                            </div>
-                        </div>
-                        <div class="p-8">
-                            <h3 class="text-xl font-bold text-white group-hover:text-neonRed transition">{{ $project->title }}</h3>
-                            <p class="text-gray-400 text-sm mt-3 leading-relaxed font-light">{{ \Illuminate\Support\Str::limit($project->short_description ?: html_entity_decode(strip_tags(\Illuminate\Support\Str::markdown((string) $project->description, ['html_input' => 'strip']))), 140) }}</p>
-                        </div>
-                    </div>
-                        <div class="px-8 pt-6 pb-2 flex items-center justify-between">
-                            <span class="text-xs font-mono text-gray-500 flex items-center gap-2"><i class="fa-regular fa-eye"></i> {{ $project->views }} views</span>
-                        </div>
-                        <div class="px-8 pb-8 pt-0">
-                            <a href="/project/{{ $project->slug }}" class="card-link w-full bg-neonRed/10 hover:bg-neonRed text-neonRed hover:text-white py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition flex items-center justify-center space-x-2">
-                                <span>{{ __('portfolio.content_087') }}</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                </div>
+                <x-portfolio-card :href="route('project.show', $project->slug)" :title="$project->title" :category="$project->category" :image="$project->thumbnail" :text="$project->short_description ?: $project->description" :views="$project->views ?? 0" />
                 @empty
                 @endforelse
                 @endif
 
                 {{-- Website dari web_showcases --}}
                 @foreach($archiveSites as $site)
-                <div class="pcard glass-card border border-borderSubtle rounded-3xl overflow-hidden group hover:border-neonRed transition duration-500 flex flex-col justify-between shadow-2xl hover:-translate-y-2">
-                    <div>
-                        @include('showcase._preview', ['site' => $site])
-                        <div class="p-8">
-                            <span class="text-xs font-mono font-bold text-neonRed">Web Development</span>
-                            <h3 class="text-xl font-bold text-white mt-2 group-hover:text-neonRed transition">{{ $site->title }}</h3>
-                            <p class="text-gray-400 text-sm mt-3 leading-relaxed font-light">{!! \Illuminate\Support\Str::limit(strip_tags(\Illuminate\Support\Str::markdown((string) $site->description, ['html_input' => 'strip'])), 140) !!}</p>
-                        </div>
-                    </div>
-                    <div class="px-8 pb-8">
-                        <a href="{{ route('showcase.show', $site) }}" class="card-link block text-center bg-neonRed/10 hover:bg-neonRed text-neonRed hover:text-white py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition">{{ __('portfolio.content_087') }} <i class="fa-solid fa-arrow-right text-[10px] ml-1"></i></a>
-                    </div>
-                </div>
+                <x-portfolio-card :href="route('showcase.show', $site)" :title="$site->title" category="Web Development" :image="$site->thumbnail ? ($site->thumbnail->path === null ? route('drive.file', $site->thumbnail) : $site->thumbnail->url) : null" :text="$site->description" :views="$views['views:website:'.$site->id] ?? 0" />
                 @endforeach
 
                 {{-- Magazines (rendered as cards inside the same grid) --}}
                 @if($category === 'All' || $category === 'Magazine')
                 @forelse($magazines as $index => $magazine)
-                <div class="pcard glass-card border border-borderSubtle rounded-3xl overflow-hidden group hover:border-neonRed transition duration-500 flex flex-col justify-between shadow-2xl hover:-translate-y-2">
-                    <div>
-                        <div class="relative overflow-hidden aspect-video bg-obsidian cursor-pointer" onclick="window.location.href='{{ route('magazine.show', $magazine->id) }}'">
-                            @if($magazine->cover_image_path)
-                                <img loading="lazy" decoding="async" src="{{ asset('storage/' . $magazine->cover_image_path) }}" alt="{{ $magazine->title }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
-                            @else
-                                <div class="w-full h-full bg-gradient-to-br from-zinc-900 to-black p-5 flex flex-col justify-between border border-borderSubtle">
-                                    <span class="text-[10px] font-mono text-neonRed uppercase tracking-widest">{{ __('portfolio.content_088') }}</span>
-                                    <span class="text-[10px] font-mono text-neonRed font-bold group-hover:translate-x-1 transition">{{ __('portfolio.content_089') }}</span>
-                                </div>
-                            @endif
-                            <div class="absolute top-4 left-4 bg-obsidian/90 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-mono font-bold text-neonRed border border-borderSubtle shadow-lg">
-                                {{ __('portfolio.content_090') }}
-                            </div>
-                        </div>
-                        <div class="p-8">
-                            <h3 class="text-xl font-bold text-white group-hover:text-neonRed transition">{{ $magazine->title }}</h3>
-                            <p class="text-gray-400 text-sm mt-3 leading-relaxed font-light">{{ $magazine->description }}</p>
-                        </div>
-                    </div>
-                    <div class="px-8 pb-8 pt-0 flex items-center justify-between border-t border-borderSubtle mt-4 pt-6">
-                        <span class="text-xs font-mono text-gray-500 flex items-center gap-2"><i class="fa-regular fa-bookmark"></i> Publication #{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
-                        <a href="{{ route('magazine.show', $magazine->id) }}" class="card-link bg-neonRed/10 hover:bg-neonRed text-neonRed hover:text-white px-5 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition flex items-center space-x-2">
-                            <span>{{ __('portfolio.content_091') }}</span>
-                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                        </a>
-                    </div>
-                </div>
+                <x-portfolio-card :href="route('magazine.show', $magazine->id)" :title="$magazine->title" :category="__('portfolio.content_090')" :image="$magazine->cover_image_path ? asset('storage/'.$magazine->cover_image_path) : null" :text="$magazine->description" :views="$views['views:magazine:'.$magazine->id] ?? 0" />
                 @empty
                 @endforelse
                 @endif

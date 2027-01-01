@@ -50,17 +50,9 @@ dialog iframe{flex:1;border:0;background:#fff;width:100%}.bar{display:flex;gap:.
 </div>
 @endif
 <div class="grid">
+@php($views = \App\Support\Views::all())
 @forelse ($sites as $site)
-    <article data-cat="{{ $site->category }}">
-        @include('showcase._preview', ['site' => $site])
-        <div class="info">
-            <h2><a href="{{ route('showcase.show', $site) }}">{{ $site->title }}</a></h2>
-            @if ($site->description)<p>{!! \Illuminate\Support\Str::limit(strip_tags(\Illuminate\Support\Str::markdown((string) $site->description, ['html_input' => 'strip'])), 140) !!}</p>@endif
-            <div class="meta">
-                <span>{{ collect([$site->category, $site->technologies, parse_url($site->url, PHP_URL_HOST)])->filter()->implode(' · ') }}</span>
-                            </div>
-        </div>
-    </article>
+    <x-portfolio-card :href="route('showcase.show', $site)" :title="$site->title" category="Web Development" :image="$site->thumbnail ? ($site->thumbnail->path === null ? route('drive.file', $site->thumbnail) : $site->thumbnail->url) : null" :text="$site->description" :views="$views['views:website:'.$site->id] ?? 0" data-cat="{{ $site->category }}" />
 @empty
     <p>{{ __('portfolio.page_049') }}</p>
 @endforelse
@@ -69,7 +61,7 @@ dialog iframe{flex:1;border:0;background:#fff;width:100%}.bar{display:flex;gap:.
 <script>
 document.querySelectorAll('.chip').forEach(chip => chip.onclick = () => {
     document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === chip));
-    document.querySelectorAll('article').forEach(a => a.hidden = chip.dataset.cat !== '' && a.dataset.cat !== chip.dataset.cat);
+    document.querySelectorAll('.pc').forEach(a => a.hidden = chip.dataset.cat !== '' && a.dataset.cat !== chip.dataset.cat);
 });
 </script>
 </body>
