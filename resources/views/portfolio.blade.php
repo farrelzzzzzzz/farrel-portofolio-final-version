@@ -94,6 +94,11 @@
             .book-face.turn-out { visibility: visible; z-index: 3; animation: pub-turn .7s ease-in forwards; }
             .book-face.turn-in { visibility: visible; z-index: 3; animation: pub-turn .7s ease-out reverse; }
         }
+        /* HP: judul besar mengikuti lebar layar agar tidak terpotong */
+        @media (max-width: 639px) {
+            #home h1 { font-size: clamp(2rem, 11vw, 3rem); overflow-wrap: anywhere; }
+            #about h2 { font-size: clamp(1.5rem, 8vw, 2.25rem); overflow-wrap: anywhere; }
+        }
         @keyframes pub-turn { to { transform: perspective(1600px) rotateY(-105deg); opacity: 0; } }
         
         ::-webkit-scrollbar { width: 6px; }
@@ -980,7 +985,7 @@
                             <x-lazy-embed src="https://embed.figma.com/design/ECZYip7e5fJ2CmwQErWxoA/Aplikasi-GoMuncak-320-321?node-id=0-1&embed-host=share" :title="$uiUxProject->title" label="Preview Figma" style="height:100%;aspect-ratio:auto" />
                         </div>
                         <div class="mt-4 flex flex-col sm:flex-row items-center justify-between w-full px-2 gap-2 text-xs font-mono text-gray-400">
-                            <span class="truncate">{{ __('portfolio.content_051') }} <strong class="text-white">{{ $uiUxProject->title }}</strong> {{ __('portfolio.content_052') }}</span>
+                            <span class="truncate min-w-0 max-w-full">{{ __('portfolio.content_051') }} <strong class="text-white">{{ $uiUxProject->title }}</strong> {{ __('portfolio.content_052') }}</span>
                             <a href="/project/{{ $uiUxProject->slug }}" class="text-indigo-400 hover:underline shrink-0">{{ __('portfolio.content_053') }}</a>
                         </div>
                         @else
@@ -1654,7 +1659,7 @@
                 @endif
 
                 @if($archiveSites->isEmpty() && (($category === 'Magazine') || ($category !== 'Magazine' && $projects->isEmpty())) && (empty($magazines) || $magazines->isEmpty()))
-                <div class="col-span-3 text-center py-24 glass-card border border-borderSubtle rounded-3xl">
+                <div class="col-span-full text-center py-24 glass-card border border-borderSubtle rounded-3xl">
                     <p class="text-gray-400 text-base font-mono">{{ __('portfolio.content_092') }}</p>
                 </div>
                 @endif

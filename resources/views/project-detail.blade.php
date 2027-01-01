@@ -32,7 +32,7 @@
 
             <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">{{ $project->title }}</h1>
             
-            <p class="text-gray-400 text-lg leading-relaxed">{{ $project->short_description }}</p>
+            <p class="text-gray-400 text-lg leading-relaxed [overflow-wrap:anywhere]">{{ $project->short_description }}</p>
 
             @if($project->thumbnail)
             <div class="relative overflow-hidden rounded-3xl border border-cardBorder shadow-2xl aspect-video my-8">
@@ -302,7 +302,7 @@
             <div class="bg-cardBg border border-cardBorder rounded-2xl p-8 space-y-4">
                 <h3 class="text-xl font-bold text-white border-b border-cardBorder pb-3">{{ __('portfolio.page_013') }}</h3>
                 <div class="text-gray-300 leading-relaxed space-y-4 text-base">
-                    <p>{{ $project->description }}</p>
+                    <p class="[overflow-wrap:anywhere]">{{ $project->description }}</p>
                 </div>
             </div>
 
