@@ -30,7 +30,7 @@ class UploadAndXssTest extends SecureTestCase
             ['image' => 'javascript:alert(1)'],
             ['pdf_file' => $this->realFile('a.pdf', '<html><script>alert(1)</script></html>')],
             ['pdf_file' => $this->pdf('a.php')],
-            ['pdf_file' => $this->realFile('a.pdf', '%PDF-1.4' . str_repeat('0', 21 * 1024 * 1024))],
+            ['pdf_file' => \Illuminate\Http\UploadedFile::fake()->create('a.pdf', 122881, 'application/pdf')],
             ['credential_url' => 'javascript:alert(1)'],
         ];
         foreach ($bad as $case) {

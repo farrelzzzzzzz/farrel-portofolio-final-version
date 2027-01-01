@@ -28,8 +28,28 @@ class MediaStream
         return $request->boolean('download') ? $response->setContentDisposition('attachment') : $response;
     }
 
+    /** URL bertanda tangan, berumur 1 jam, ke api/stream.js. Izin sudah diperiksa pemanggil. */
+    private static function redirect(Request $request, DriveFile $file, array $headers)
+    {
+        $query = [
+            'id' => $file->drive_id,
+            'exp' => time() + 3600,
+            'dl' => $request->boolean('download') ? '1' : '0',
+            'name' => $file->name,
+            'type' => $file->mime_type,
+        ];
+        $query['sig'] = hash_hmac('sha256', implode("\n", $query), (string) config('app.key'));
+
+        return redirect('/api/stream?'.http_build_query($query), 302,
+            ['Cache-Control' => 'private, no-store'] + $headers);
+    }
+
     public static function drive(Request $request, DriveFile $file, array $headers = [])
     {
+        if (config('integrations.stream_redirect') && $file->size > 4 * 1048576) {
+            return self::redirect($request, $file, $headers);
+        }
+
         $range = $request->header('Range');
         $range = $range && preg_match('/^bytes=(\d+-\d*|-\d+)$/', $range) ? $range : null;
 

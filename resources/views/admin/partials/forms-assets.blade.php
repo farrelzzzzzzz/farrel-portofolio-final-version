@@ -145,12 +145,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const fail = message => { lock(false); show('error', message); };
 
-        const send = () => {
+        const uploaded = new WeakMap(); // File -> token; tidak diunggah ulang saat "Coba lagi"
+        const direct = async (input, body) => {
+            const file = input.files[0];
+            if (!uploaded.has(file)) {
+                const res = await fetch(form.dataset.direct, {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': form.querySelector('input[name=_token]').value },
+                    body: JSON.stringify({ field: input.name, name: file.name, size: file.size, context: form.getAttribute('action') }),
+                });
+                const session = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(session.message || 'Sesi upload gagal (kode ' + res.status + ').');
+                await new Promise((resolve, reject) => {
+                    const put = new XMLHttpRequest();
+                    put.open('PUT', session.url);
+                    put.setRequestHeader('Content-Type', session.mime);
+                    put.upload.onprogress = e => {
+                        const percent = Math.floor(e.loaded / file.size * 100);
+                        show('progress', 'Mengunggah ' + file.name + ': ' + percent + '%', percent);
+                    };
+                    put.onload = () => put.status < 300 ? resolve() : reject(new Error('Google Drive menolak upload (kode ' + put.status + ').'));
+                    put.onerror = () => reject(new Error('Upload ke Google Drive terputus. Coba lagi.'));
+                    put.send(file);
+                });
+                uploaded.set(file, session.token);
+            }
+            body.delete(input.name);
+            body.append('direct[' + input.name + ']', uploaded.get(file));
+        };
+
+        const send = async () => {
             if (busy) return;
             status.hidden = true;
             if (!validate()) return;
             const body = new FormData(form); // dibuat sebelum field dinonaktifkan
-            const hasFile = [...form.querySelectorAll('input[type=file]')].some(i => !i.disabled && i.files.length);
+            const files = [...form.querySelectorAll('input[type=file]')].filter(i => !i.disabled && i.files.length);
+            const hasFile = files.length > 0;
             const xhr = new XMLHttpRequest();
             xhr.open('POST', form.action);
             xhr.setRequestHeader('Accept', 'application/json');
@@ -158,7 +188,12 @@ document.addEventListener('DOMContentLoaded', () => {
             xhr.setRequestHeader('X-Upload-Token', key);
             lock(true);
             show('wait', hasFile ? 'Menyiapkan upload…' : 'Menyimpan data…');
-            if (hasFile) {
+            if (form.dataset.direct) {
+                try {
+                    for (const input of files) await direct(input, body);
+                } catch (e) { return fail(e.message); }
+                show('wait', hasFile ? 'Memverifikasi dan menyimpan…' : 'Menyimpan data…');
+            } else if (hasFile) {
                 xhr.upload.onprogress = e => {
                     if (!e.lengthComputable) return show('wait', 'Mengunggah…');
                     const percent = Math.floor(e.loaded / e.total * 100);
@@ -177,6 +212,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (xhr.status === 422 && data?.errors) {
                     lock(false);
+                    // File yang ditolak server harus diunggah ulang
+                    files.forEach(i => data.errors[i.name] && uploaded.delete(i.files[0]));
                     const rest = [];
                     Object.entries(data.errors).forEach(([field, messages]) => {
                         const group = [...form.querySelectorAll('[data-field]')].find(g => g.dataset.field === field.split('.')[0]);

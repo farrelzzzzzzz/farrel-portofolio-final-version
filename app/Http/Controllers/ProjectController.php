@@ -231,6 +231,11 @@ class ProjectController extends Controller
         $extension = strtolower($file->getClientOriginalExtension());
         $safeName  = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'model';
         $filename  = time() . '_' . Str::random(8) . '_' . $safeName . '.' . $extension;
+        if ($file instanceof \App\Support\DirectUpload) {
+            $file->storeAs('models3d', $filename, $disk);
+
+            return asset('storage/models3d/'.$filename);
+        }
         $source = $file->getRealPath();
         $blender = config('integrations.blender_path');
 

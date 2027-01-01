@@ -5,17 +5,19 @@ namespace App\Support;
 /** Satu sumber aturan file admin: dipakai validasi server dan tampilan form. */
 class Uploads
 {
+    public const MAX_KB = 122880; // 120 MB (125.829.120 byte) per file
+
     private const IMAGE = ['jpg', 'jpeg', 'png', 'webp'];
 
     public const SPECS = [
-        'thumbnail'         => ['ext' => self::IMAGE, 'kb' => 5120],
-        'model_file'        => ['ext' => ['glb', 'gltf', 'obj', 'stl', 'blend'], 'kb' => 51200],
-        'video_file'        => ['ext' => ['mp4', 'webm'], 'kb' => 102400],
-        'project_pdf'       => ['ext' => ['pdf'], 'kb' => 20480],
-        'certificate_image' => ['ext' => self::IMAGE, 'kb' => 5120],
-        'certificate_pdf'   => ['ext' => ['pdf'], 'kb' => 20480],
-        'magazine_pdf'      => ['ext' => ['pdf'], 'kb' => 30720],
-        'magazine_cover'    => ['ext' => self::IMAGE, 'kb' => 5120],
+        'thumbnail'         => ['ext' => self::IMAGE, 'kb' => self::MAX_KB],
+        'model_file'        => ['ext' => ['glb', 'gltf', 'obj', 'stl', 'blend'], 'kb' => self::MAX_KB],
+        'video_file'        => ['ext' => ['mp4', 'webm'], 'kb' => self::MAX_KB],
+        'project_pdf'       => ['ext' => ['pdf'], 'kb' => self::MAX_KB],
+        'certificate_image' => ['ext' => self::IMAGE, 'kb' => self::MAX_KB],
+        'certificate_pdf'   => ['ext' => ['pdf'], 'kb' => self::MAX_KB],
+        'magazine_pdf'      => ['ext' => ['pdf'], 'kb' => self::MAX_KB],
+        'magazine_cover'    => ['ext' => self::IMAGE, 'kb' => self::MAX_KB],
     ];
 
     /** Bagian aturan validasi: ekstensi + ukuran. */
@@ -29,10 +31,16 @@ class Uploads
     /** Batas yang benar-benar berlaku: aturan aplikasi atau batas PHP, mana yang lebih kecil. */
     public static function maxBytes(string $spec): int
     {
-        $php = self::iniBytes('upload_max_filesize');
+        // Direct upload tidak melewati PHP, jadi batas PHP tidak berlaku
+        $php = self::direct() ? 0 : self::iniBytes('upload_max_filesize');
         $app = self::SPECS[$spec]['kb'] * 1024;
 
         return $php > 0 ? min($app, $php) : $app;
+    }
+
+    public static function direct(): bool
+    {
+        return config('filesystems.disks.public.driver') === 'gdrive';
     }
 
     public static function iniBytes(string $key): int

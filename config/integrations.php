@@ -14,6 +14,8 @@ return [
         'timeout' => (int) env('SCREENSHOT_TIMEOUT', 30),
     ],
     'blender_path' => env('BLENDER_PATH', 'C:\\Program Files\\Blender Foundation\\Blender 3.6\\blender.exe'),
+    // File besar dilayani fungsi Node streaming (respons fungsi PHP dibatasi 4,5 MB)
+    'stream_redirect' => (bool) env('DRIVE_STREAM_REDIRECT', env('VERCEL', false)),
     'drive' => [
         'client_id' => env('GOOGLE_DRIVE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_DRIVE_CLIENT_SECRET'),

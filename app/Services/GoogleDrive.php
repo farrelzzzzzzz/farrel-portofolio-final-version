@@ -88,6 +88,9 @@ class GoogleDrive
 
     public function upload(UploadedFile $file): DriveFile
     {
+        if ($file instanceof \App\Support\DirectUpload) {
+            return $this->record($file->attributes + ['mime_type' => $file->getMimeType()]);
+        }
         $stream = fopen($file->getRealPath(), 'r');
 
         return $this->record($this->put($stream, $file->getClientOriginalName(), $file->getMimeType() ?: 'application/octet-stream'));
@@ -156,6 +159,45 @@ class GoogleDrive
     {
         return $this->retry(fn ($http) => $http->withHeaders($range ? ['Range' => $range] : [])->withOptions(['stream' => true])
             ->get(self::API.'/'.$file->drive_id.'?alt=media'))->throw()->toPsrResponse();
+    }
+
+    /** Sesi resumable untuk browser. ID dibuat dulu agar tidak bisa ditukar oleh klien. */
+    public function session(string $name, string $mime, int $size, ?string $folder, string $origin): array
+    {
+        $id = $this->retry(fn ($http) => $http->get(self::API.'/generateIds?count=1'))->throw()->json('ids.0');
+        $folder = $folder ?: config('integrations.drive.folder_id');
+        $url = $this->retry(fn ($http) => $http->withHeaders([
+            'Origin' => $origin, 'X-Upload-Content-Type' => $mime, 'X-Upload-Content-Length' => (string) $size,
+        ])->post('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', array_filter([
+            'id' => $id, 'name' => $name, 'parents' => $folder ? [$folder] : null,
+        ])))->throw()->header('Location');
+
+        if (! $id || ! $url) {
+            throw new RuntimeException('Sesi upload Drive tidak tersedia.');
+        }
+
+        return ['id' => $id, 'url' => $url];
+    }
+
+    /** Metadata asli dari Drive + 64 KB pertama isi file. */
+    public function inspect(string $id): array
+    {
+        $data = $this->retry(fn ($http) => $http->get(self::API.'/'.$id.'?fields=id,size,md5Checksum,webViewLink,trashed'))->throw()->json();
+        if (! empty($data['trashed']) || empty($data['size'])) {
+            throw new RuntimeException('File Drive kosong atau sudah dihapus.');
+        }
+        $head = $this->retry(fn ($http) => $http->withHeaders(['Range' => 'bytes=0-65535'])
+            ->get(self::API.'/'.$id.'?alt=media'))->throw()->body();
+
+        return [[
+            'drive_id' => $id, 'size' => (int) $data['size'],
+            'md5' => $data['md5Checksum'] ?? null, 'url' => $data['webViewLink'] ?? null,
+        ], substr($head, 0, 65536)];
+    }
+
+    public function discard(string $id): void
+    {
+        $this->retry(fn ($http) => $http->delete(self::API.'/'.$id));
     }
 
     public function copy(DriveFile $file): string

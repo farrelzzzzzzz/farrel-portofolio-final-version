@@ -102,6 +102,10 @@ Route::controller(OtpResetController::class)->prefix('admin')->group(function ()
 */
 Route::middleware(['auth', 'auth.session'])->group(function () {
 
+    // Sesi Direct Upload browser -> Google Drive
+    Route::post('/admin/uploads/session', \App\Http\Controllers\DirectUploadController::class)
+        ->middleware('throttle:60,1,upload-session')->name('admin.uploads.session');
+
     // ----- Dashboard -----
     Route::get('/admin/dashboard', function () {
         $projects     = Project::latest()->get();
