@@ -103,21 +103,22 @@ class WebShowcasePreviewTest extends SecureTestCase
         return $this->actingAs($this->admin)->post('/admin/web-showcase', $data + ['title' => 'Situs Uji', 'url' => 'https://example.com', 'is_published' => 1]);
     }
 
-    public function test_live_preview_uses_sandboxed_lazy_iframe_without_drive(): void
+    public function test_live_preview_loads_only_on_detail_page(): void
     {
         $this->add()->assertSessionHasNoErrors();
         $this->assertNull(WebShowcase::sole()->thumbnail_id);
         $this->assertSame(0, DriveFile::count());
         WebShowcase::sole()->update(['embeddable' => true]);
-        $this->get('/web-showcase')->assertOk()->assertSee('data-src="https://example.com"', false)
-            ->assertSee('sandbox="allow-scripts allow-same-origin"', false)->assertSee('LIVE');
+        $url = route('showcase.show', WebShowcase::sole());
+        $this->get('/web-showcase')->assertOk()->assertSee($url, false)->assertDontSee('<iframe', false);
+        $this->get($url)->assertOk()->assertSee('data-src="https://example.com"', false)->assertSee('Visit Website')->assertDontSee('<iframe', false);
     }
 
     public function test_blocked_site_shows_fallback_without_iframe(): void
     {
         $this->add();
         WebShowcase::sole()->update(['embeddable' => false]);
-        $this->get('/web-showcase')->assertOk()->assertSee('Website tidak mengizinkan live preview')->assertDontSee('data-src=', false);
+        $this->get(route('showcase.show', WebShowcase::sole()))->assertOk()->assertSee('tidak mendukung live preview')->assertDontSee('data-src=', false);
     }
 
     public function test_invalid_and_internal_urls_are_rejected(): void

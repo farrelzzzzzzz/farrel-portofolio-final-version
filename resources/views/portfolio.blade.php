@@ -214,6 +214,7 @@
         .lite header { background-color: rgba(3, 3, 5, 0.96); }
         .lite { scroll-behavior: auto; }
     </style>
+<style>.pcard{position:relative}.card-link::after{content:"";position:absolute;inset:0;z-index:30}</style>
 </head>
 <body class="animated-bg text-gray-100 font-sans antialiased selection:bg-neonRed selection:text-white overflow-x-hidden relative">
     <!-- CINEMATIC VIBRANT MESH GRADIENT & SCROLL ENGINE BACKGROUND -->
@@ -975,15 +976,11 @@
 
                         @if($uiUxProject)
                         <div class="w-full h-[400px] sm:h-[500px] md:h-[580px] rounded-2xl overflow-hidden border border-borderSubtle shadow-2xl relative bg-zinc-950">
-                            <iframe loading="lazy" 
-                                src="https://embed.figma.com/design/ECZYip7e5fJ2CmwQErWxoA/Aplikasi-GoMuncak-320-321?node-id=0-1&embed-host=share" 
-                                allowfullscreen 
-                                class="w-full h-full border-0">
-                            </iframe>
+                            <x-lazy-embed src="https://embed.figma.com/design/ECZYip7e5fJ2CmwQErWxoA/Aplikasi-GoMuncak-320-321?node-id=0-1&embed-host=share" :title="$uiUxProject->title" label="Preview Figma" style="height:100%;aspect-ratio:auto" />
                         </div>
                         <div class="mt-4 flex flex-col sm:flex-row items-center justify-between w-full px-2 gap-2 text-xs font-mono text-gray-400">
                             <span class="truncate">{{ __('portfolio.content_051') }} <strong class="text-white">{{ $uiUxProject->title }}</strong> {{ __('portfolio.content_052') }}</span>
-                            <a href="https://www.com" target="_blank" class="text-indigo-400 hover:underline shrink-0">{{ __('portfolio.content_053') }}</a>
+                            <a href="/project/{{ $uiUxProject->slug }}" class="text-indigo-400 hover:underline shrink-0">{{ __('portfolio.content_053') }}</a>
                         </div>
                         @else
                         <div class="text-center p-12 space-y-4">
@@ -1636,29 +1633,13 @@
                 {{-- Projects --}}
                 @if($category !== 'Magazine')
                 @forelse($projects as $project)
-                <div class="glass-card border border-borderSubtle rounded-3xl overflow-hidden group hover:border-neonRed transition duration-500 flex flex-col justify-between shadow-2xl hover:-translate-y-2">
+                <div class="pcard glass-card border border-borderSubtle rounded-3xl overflow-hidden group hover:border-neonRed transition duration-500 flex flex-col justify-between shadow-2xl hover:-translate-y-2">
                     <div>
                         <div class="relative overflow-hidden aspect-video">
-                            @if(!empty($project->canva_url))
-                                @php
-                                    $canvaEmbedUrl = $project->canva_url;
-                                    if (str_contains($canvaEmbedUrl, '/view')) {
-                                        $canvaEmbedUrl = rtrim($canvaEmbedUrl, '/') . '?embed';
-                                    } elseif (!str_contains($canvaEmbedUrl, 'embed')) {
-                                        $canvaEmbedUrl = rtrim($canvaEmbedUrl, '/') . '/view?embed';
-                                    }
-                                @endphp
-                                <div class="w-full h-full bg-obsidian flex flex-col items-center justify-center p-0 relative group/canva">
-                                    <iframe loading="lazy" src="{{ $canvaEmbedUrl }}" class="w-full h-full border-0 absolute inset-0" allowfullscreen="allowfullscreen" allow="fullscreen"></iframe>
-                                    <div class="absolute bottom-3 right-3 z-20">
-                                        <a href="{{ $project->canva_url }}" target="_blank" rel="noopener noreferrer" class="bg-obsidian/90 hover:bg-neonRed text-white px-3 py-1.5 rounded-lg text-[10px] font-mono font-bold uppercase tracking-wider transition border border-borderSubtle flex items-center space-x-1.5 shadow-lg">
-                                            <span>{{ __('portfolio.content_086') }}</span>
-                                            <i class="fa-solid fa-external-link-alt text-[9px]"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            @else
+                            @if($project->thumbnail)
                                 <img loading="lazy" decoding="async" src="{{ $project->thumbnail }}" alt="{{ $project->title }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                            @else
+                                <div class="w-full h-full bg-obsidian flex items-center justify-center text-xs font-mono text-gray-500">{{ $project->category }}</div>
                             @endif
                             <div class="absolute top-4 left-4 bg-obsidian/90 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-mono font-bold text-neonRed border border-borderSubtle shadow-lg z-20">
                                 {{ $project->category }}
@@ -1673,7 +1654,7 @@
                             <span class="text-xs font-mono text-gray-500 flex items-center gap-2"><i class="fa-regular fa-eye"></i> {{ $project->views }} views</span>
                         </div>
                         <div class="px-8 pb-8 pt-0">
-                            <a href="/project/{{ $project->slug }}" class="w-full bg-neonRed/10 hover:bg-neonRed text-neonRed hover:text-white py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition flex items-center justify-center space-x-2">
+                            <a href="/project/{{ $project->slug }}" class="card-link w-full bg-neonRed/10 hover:bg-neonRed text-neonRed hover:text-white py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition flex items-center justify-center space-x-2">
                                 <span>{{ __('portfolio.content_087') }}</span>
                                 <i class="fa-solid fa-arrow-right text-[10px]"></i>
                             </a>
@@ -1685,17 +1666,17 @@
 
                 {{-- Website dari web_showcases --}}
                 @foreach($archiveSites as $site)
-                <div class="glass-card border border-borderSubtle rounded-3xl overflow-hidden flex flex-col justify-between shadow-2xl">
+                <div class="pcard glass-card border border-borderSubtle rounded-3xl overflow-hidden group hover:border-neonRed transition duration-500 flex flex-col justify-between shadow-2xl hover:-translate-y-2">
                     <div>
                         @include('showcase._preview', ['site' => $site])
                         <div class="p-8">
                             <span class="text-xs font-mono font-bold text-neonRed">Web Development</span>
-                            <h3 class="text-xl font-bold text-white mt-2">{{ $site->title }}</h3>
-                            <p class="text-gray-400 text-sm mt-3 leading-relaxed font-light">{{ \Illuminate\Support\Str::limit($site->description, 140) }}</p>
+                            <h3 class="text-xl font-bold text-white mt-2 group-hover:text-neonRed transition">{{ $site->title }}</h3>
+                            <p class="text-gray-400 text-sm mt-3 leading-relaxed font-light">{!! \Illuminate\Support\Str::limit(strip_tags(\Illuminate\Support\Str::markdown((string) $site->description, ['html_input' => 'strip'])), 140) !!}</p>
                         </div>
                     </div>
                     <div class="px-8 pb-8">
-                        <a href="{{ $site->url }}" target="_blank" rel="noopener noreferrer" class="block text-center bg-neonRed/10 hover:bg-neonRed text-neonRed hover:text-white py-2.5 rounded-xl text-xs font-mono font-bold uppercase">Visit Website</a>
+                        <a href="{{ route('showcase.show', $site) }}" class="card-link block text-center bg-neonRed/10 hover:bg-neonRed text-neonRed hover:text-white py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition">{{ __('portfolio.content_087') }} <i class="fa-solid fa-arrow-right text-[10px] ml-1"></i></a>
                     </div>
                 </div>
                 @endforeach
@@ -1703,7 +1684,7 @@
                 {{-- Magazines (rendered as cards inside the same grid) --}}
                 @if($category === 'All' || $category === 'Magazine')
                 @forelse($magazines as $index => $magazine)
-                <div class="glass-card border border-borderSubtle rounded-3xl overflow-hidden group hover:border-neonRed transition duration-500 flex flex-col justify-between shadow-2xl hover:-translate-y-2">
+                <div class="pcard glass-card border border-borderSubtle rounded-3xl overflow-hidden group hover:border-neonRed transition duration-500 flex flex-col justify-between shadow-2xl hover:-translate-y-2">
                     <div>
                         <div class="relative overflow-hidden aspect-video bg-obsidian cursor-pointer" onclick="window.location.href='{{ route('magazine.show', $magazine->id) }}'">
                             @if($magazine->cover_image_path)
@@ -1725,7 +1706,7 @@
                     </div>
                     <div class="px-8 pb-8 pt-0 flex items-center justify-between border-t border-borderSubtle mt-4 pt-6">
                         <span class="text-xs font-mono text-gray-500 flex items-center gap-2"><i class="fa-regular fa-bookmark"></i> Publication #{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
-                        <a href="{{ route('magazine.show', $magazine->id) }}" class="bg-neonRed/10 hover:bg-neonRed text-neonRed hover:text-white px-5 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition flex items-center space-x-2">
+                        <a href="{{ route('magazine.show', $magazine->id) }}" class="card-link bg-neonRed/10 hover:bg-neonRed text-neonRed hover:text-white px-5 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition flex items-center space-x-2">
                             <span>{{ __('portfolio.content_091') }}</span>
                             <i class="fa-solid fa-arrow-right text-[10px]"></i>
                         </a>

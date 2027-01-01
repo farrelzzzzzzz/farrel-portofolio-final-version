@@ -15,7 +15,7 @@
     @endforeach
     <div class="af-group" data-field="description">
         <label class="af-label">Deskripsi singkat<textarea name="description" class="af-input" rows="3" maxlength="5000">{{ $value('description') }}</textarea></label>
-        <div class="af-hint">Tampilan website memakai live preview, jadi tidak perlu mengunggah thumbnail.</div>
+        <div class="af-hint">Deskripsi mendukung format Markdown.</div>
         <div class="af-error" hidden></div>
     </div>
     @foreach(['category' => ['Kategori', 60], 'technologies' => ['Teknologi', 255]] as $key => [$label, $max])
@@ -24,11 +24,7 @@
             <div class="af-error" hidden></div>
         </div>
     @endforeach
-    <div class="af-group" data-field="sort_order">
-        <label class="af-label">Urutan tampilan<input type="number" name="sort_order" class="af-input" min="0" max="100000" value="{{ $value('sort_order') }}"></label>
-        <div class="af-hint">Angka kecil tampil lebih dulu.</div>
-        <div class="af-error" hidden></div>
-    </div>
+    <x-admin.file name="thumbnail" spec="thumbnail" label="Thumbnail (opsional)" :current="$site?->thumbnail?->name" />
     <div class="af-group" data-field="is_published">
         <label class="af-label">Status
             <select name="is_published" class="af-input">

@@ -39,8 +39,8 @@
         <div class="af-error" hidden></div>
     </div>
 
-    <x-admin.file name="thumbnail" spec="thumbnail" :label="$category === 'Graphic Design' && ! $editing ? 'Gambar utama' : 'Thumbnail'"
-        :required="! $editing" :current="$project?->thumbnail" />
+    <x-admin.file name="thumbnail" spec="thumbnail" :label="$category === 'Graphic Design' ? 'Gambar utama' : 'Thumbnail (opsional)'"
+        :required="! $editing && $category === 'Graphic Design'" :current="$project?->thumbnail" />
 
     @if($editing || $category === '3D Design')
         <div data-for="3D Design" @if(! $visible('3D Design', 'model_file')) hidden @endif>

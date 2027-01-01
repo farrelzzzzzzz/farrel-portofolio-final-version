@@ -54,12 +54,13 @@
             <h2 class="text-2xl font-bold mb-6 text-white border-l-4 border-neonRed pl-4">{{ __('portfolio.page_042') }}</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 @foreach($projects as $project)
-                <div class="glass-card border border-borderSubtle rounded-3xl overflow-hidden flex flex-col justify-between">
+                <a href="{{ route('project.show', $project->slug) }}" class="glass-card border border-borderSubtle rounded-3xl overflow-hidden flex flex-col">
+                    @if($project->thumbnail)<img src="{{ $project->thumbnail }}" alt="{{ $project->title }}" loading="lazy" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover">@endif
                     <div class="p-6">
                         <h3 class="text-xl font-bold text-white">{{ $project->title }}</h3>
                         <p class="text-gray-400 text-sm mt-2">{{ $project->short_description }}</p>
                     </div>
-                </div>
+                </a>
                 @endforeach
             </div>
         </div>
