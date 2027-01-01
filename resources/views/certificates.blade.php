@@ -92,56 +92,12 @@
             <p class="text-gray-400 text-sm font-light leading-relaxed">{{ __('portfolio.page_031') }}</p>
         </div>
 
-        <div class="cert-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        @php $views = \App\Support\Views::all(); @endphp
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             @forelse($certificates as $cert)
-            <div class="glass-card rounded-3xl overflow-hidden border border-borderSubtle group hover:border-neonRed transition duration-500 flex flex-col justify-between shadow-2xl p-6 relative">
-                <!-- Absolute glowing accent badge -->
-                <div class="absolute -top-12 -right-12 w-28 h-28 bg-neonRed/10 rounded-full blur-2xl group-hover:bg-neonRed/20 transition duration-500 pointer-events-none"></div>
-
-                <div class="space-y-5 relative z-10">
-                    <div class="cert-preview relative overflow-hidden aspect-video bg-obsidian rounded-2xl border border-borderSubtle flex items-center justify-center group-hover:border-neonRed/50 transition shadow-inner">
-                        @if($cert->pdf_file || isset($cert->pdf_path))
-                        <div class="absolute inset-0 w-full h-full bg-obsidian flex items-center justify-center overflow-hidden cursor-pointer" onclick="window.open(@js(asset('storage/' . ($cert->pdf_file ?? $cert->pdf_path))), '_blank')">
-                            <canvas class="cert-pdf-canvas w-full h-full object-contain" data-pdf="{{ asset('storage/' . ($cert->pdf_file ?? $cert->pdf_path)) }}"></canvas>
-                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center space-x-2 backdrop-blur-xs">
-                                <span class="bg-neonRed text-white text-xs font-mono font-bold px-3 py-1.5 rounded-xl shadow-lg">{{ __('portfolio.page_032') }}</span>
-                            </div>
-                        </div>
-                        @elseif($cert->image)
-                        <img loading="lazy" decoding="async" src="{{ $cert->image }}" alt="{{ $cert->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
-                        @else
-                        <div class="absolute inset-0 bg-gradient-to-tr from-obsidian via-panel to-borderSubtle opacity-80"></div>
-                        <div class="relative z-10 flex flex-col items-center justify-center space-y-2 text-center p-4">
-                            <i class="fa-solid fa-file-pdf text-3xl text-neonRed group-hover:scale-110 transition duration-300"></i>
-                            <span class="text-[10px] font-mono text-gray-300 uppercase tracking-widest">PDF Certificate Document</span>
-                        </div>
-                        @endif
-                    </div>
-
-                    <div class="space-y-2">
-                        <div class="cert-meta flex items-center justify-between text-xs font-mono text-gray-400">
-                            <span class="text-neonRed font-bold uppercase tracking-wider bg-neonRed/10 px-2.5 py-1 rounded-lg border border-neonRed/20">{{ $cert->issuer }}</span>
-                            <span class="bg-obsidian px-2.5 py-1 rounded-lg border border-borderSubtle font-mono text-gray-300">{{ $cert->date }}</span>
-                        </div>
-                        <h3 class="text-lg font-bold text-white group-hover:text-neonRed transition leading-snug">{{ $cert->title }}</h3>
-                    </div>
-                </div>
-
-                <div class="cert-actions pt-6 mt-6 border-t border-borderSubtle flex items-center gap-3 relative z-10">
-                    @if($cert->pdf_file || isset($cert->pdf_path))
-                    <a href="{{ asset('storage/' . ($cert->pdf_file ?? $cert->pdf_path)) }}" target="_blank" class="flex-1 bg-neonRed hover:bg-red-600 text-white py-3 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition flex items-center justify-center space-x-2 shadow-lg shadow-neonGlow group-hover:scale-[1.02]">
-                        <span>{{ __('portfolio.page_033') }}</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                    </a>
-                    @endif
-                    @if($cert->credential_url)
-                    <a href="{{ $cert->credential_url }}" target="_blank" class="flex-1 bg-obsidian hover:bg-borderSubtle text-gray-300 hover:text-white py-3 rounded-xl text-xs font-mono font-bold uppercase tracking-wider border border-borderSubtle transition flex items-center justify-center space-x-2">
-                        <span>{{ __('portfolio.page_034') }}</span>
-                        <i class="fa-solid fa-shield-check text-[10px] text-emerald-400"></i>
-                    </a>
-                    @endif
-                </div>
-            </div>
+            <x-portfolio-card :href="route('certificates.show', $cert->id)" :title="$cert->title" :category="$cert->issuer" :image="$cert->pdf_file ? null : $cert->image" :text="$cert->date" :views="$views['views:certificate:'.$cert->id] ?? 0" :label="__('portfolio.page_033')">
+                @if($cert->pdf_file)<div class="pc-pdf"><canvas class="cert-pdf-canvas" data-pdf="{{ asset('storage/'.$cert->pdf_file) }}"></canvas></div>@endif
+            </x-portfolio-card>
             @empty
             <div class="col-span-3 text-center py-20 glass-card rounded-3xl border border-borderSubtle space-y-3">
                 <i class="fa-solid fa-certificate text-4xl text-gray-600"></i>

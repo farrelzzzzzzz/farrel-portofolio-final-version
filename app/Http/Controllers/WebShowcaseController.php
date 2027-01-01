@@ -22,6 +22,8 @@ class WebShowcaseController extends Controller
     {
         abort_unless($showcase->is_published || auth()->check(), 404);
 
+        \App\Support\Views::hit('website', $showcase->id);
+
         return view('showcase.show', ['site' => $showcase->load('thumbnail')]);
     }
 

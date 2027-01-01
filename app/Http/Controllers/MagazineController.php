@@ -101,6 +101,8 @@ class MagazineController extends Controller
 
     public function show(Magazine $magazine)
     {
+        \App\Support\Views::hit('magazine', $magazine->id);
+
         return view('portfolio.magazines.show', compact('magazine'));
     }
 

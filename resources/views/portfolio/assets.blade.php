@@ -33,6 +33,7 @@
         </div>
     </header>
 
+    @php($views = \App\Support\Views::all())
     <main class="flex-grow py-16 px-6 max-w-7xl mx-auto w-full">
         <div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
@@ -54,13 +55,7 @@
             <h2 class="text-2xl font-bold mb-6 text-white border-l-4 border-neonRed pl-4">{{ __('portfolio.page_042') }}</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 @foreach($projects as $project)
-                <a href="{{ route('project.show', $project->slug) }}" class="glass-card border border-borderSubtle rounded-3xl overflow-hidden flex flex-col">
-                    @if($project->thumbnail)<img src="{{ $project->thumbnail }}" alt="{{ $project->title }}" loading="lazy" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover">@endif
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-white">{{ $project->title }}</h3>
-                        <p class="text-gray-400 text-sm mt-2">{{ \Illuminate\Support\Str::limit($project->short_description ?: html_entity_decode(strip_tags(\Illuminate\Support\Str::markdown((string) $project->description, ['html_input' => 'strip']))), 140) }}</p>
-                    </div>
-                </a>
+                <x-portfolio-card :href="route('project.show', $project->slug)" :title="$project->title" :category="$project->category" :image="$project->thumbnail" :text="$project->short_description ?: $project->description" :views="$project->views ?? 0" />
                 @endforeach
             </div>
         </div>
@@ -71,11 +66,7 @@
             <h2 class="text-2xl font-bold mb-6 text-white border-l-4 border-neonRed pl-4">{{ __('portfolio.page_043') }}</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 @foreach($magazines as $magazine)
-                <div class="glass-card border border-borderSubtle rounded-3xl overflow-hidden flex flex-col justify-between p-6">
-                    <h3 class="text-xl font-bold text-white">{{ $magazine->title }}</h3>
-                    <p class="text-gray-400 text-sm mt-2 leading-relaxed">{{ $magazine->description }}</p>
-                    <a href="{{ route('magazine.show', $magazine->id) }}" class="mt-6 inline-block text-xs font-mono text-neonRed font-bold hover:underline">{{ __('portfolio.page_044') }}</a>
-                </div>
+                <x-portfolio-card :href="route('magazine.show', $magazine->id)" :title="$magazine->title" :category="__('portfolio.content_090')" :image="$magazine->cover_image_path ? asset('storage/'.$magazine->cover_image_path) : null" :text="$magazine->description" :views="$views['views:magazine:'.$magazine->id] ?? 0" />
                 @endforeach
             </div>
         </div>
