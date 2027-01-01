@@ -87,6 +87,83 @@ class ProjectGalleryTest extends SecureTestCase
         $this->assertSame(0, ProjectMedia::count());
     }
 
+    public function test_cover_and_primary_video_can_be_chosen_replaced_and_deleted(): void
+    {
+        foreach (['image' => 'thumbnail', 'video' => 'video_file'] as $type => $column) {
+            $p = $this->project('Published', $type);
+            Storage::disk('public')->put("lama/$type", 'x');
+            Storage::disk('public')->put($old = ($type === 'image' ? 'thumbnails/lama.jpg' : 'videos/lama.mp4'), 'lama');
+            $p->update([$column => asset("storage/$old")]);
+            $url = "/admin/projects/{$p->id}/media";
+            $this->add($p, $type)->assertOk();
+            $item = $p->media()->first();
+            $new = $item->path;
+
+            // Pilih utama: posisi bertukar, tidak ada file terhapus
+            $this->post("$url/{$item->id}/primary")->assertOk();
+            $this->assertStringEndsWith($new, $p->refresh()->$column);
+            $this->assertSame($old, $item->refresh()->path);
+            Storage::disk('public')->assertExists([$old, $new]);
+
+            // Ganti utama: file utama sebelumnya saja yang dihapus
+            $this->add($p, $type, ['replace' => 'primary'])->assertOk();
+            Storage::disk('public')->assertMissing($new);
+            Storage::disk('public')->assertExists($old);
+            $replaced = \App\Services\MediaFiles::key($p->refresh()->getRawOriginal($column));
+
+            // Hapus utama: item berikutnya naik; satu-satunya file ditolak
+            $this->deleteJson("$url/primary?type=$type")->assertOk();
+            Storage::disk('public')->assertMissing($replaced);
+            $this->assertStringEndsWith($old, $p->refresh()->$column);
+            $this->assertSame(0, $p->media()->count());
+            $this->deleteJson("$url/primary?type=$type")->assertStatus(422);
+            Storage::disk('public')->assertExists($old);
+        }
+    }
+
+    public function test_legacy_external_cover_is_preserved_and_cover_of_other_project_is_untouchable(): void
+    {
+        $a = $this->project();
+        $b = $this->project('Published', 'b');
+        $a->update(['thumbnail' => 'https://images.unsplash.com/lama']);
+        $this->get('/project/a')->assertOk()->assertSee('https://images.unsplash.com/lama');
+        $this->add($a)->assertOk();
+        $item = ProjectMedia::first();
+        $this->post("/admin/projects/{$b->id}/media/{$item->id}/primary")->assertNotFound();
+
+        $this->post("/admin/projects/{$a->id}/media/{$item->id}/primary")->assertOk();
+        $this->assertSame('https://images.unsplash.com/lama', $item->refresh()->url($a));
+        $this->get('/project/a')->assertOk()->assertSee('https://images.unsplash.com/lama');
+    }
+
+    public function test_draft_cover_stays_private_and_guest_cannot_change_it(): void
+    {
+        $p = $this->project('Draft');
+        $this->add($p)->assertOk();
+        $this->add($p)->assertOk();
+        [$first, $second] = $p->media()->get()->all();
+        $this->post("/admin/projects/{$p->id}/media/{$first->id}/primary")->assertOk();
+        $url = $p->refresh()->thumbnail;
+        $this->assertStringContainsString('/media/projects/', $url);
+        $this->get($url)->assertOk();
+        auth()->logout();
+        $this->flushSession();
+        $this->get($url)->assertNotFound();
+        $this->postJson("/admin/projects/{$p->id}/media/{$second->id}/primary")->assertUnauthorized();
+        $this->deleteJson("/admin/projects/{$p->id}/media/primary?type=image")->assertUnauthorized();
+    }
+
+    public function test_add_form_allows_many_files_and_returns_upload_address(): void
+    {
+        $this->actingAs($this->admin);
+        foreach (['image' => 'media="image"', 'video' => 'media="video"'] as $page => $attribute) {
+            $this->get("/admin/assets/$page")->assertOk()->assertSee("multiple data-$attribute", false);
+        }
+        $response = $this->withHeaders(['X-Upload-Token' => 'token-uji-123'])->post('/admin/projects',
+            ['title' => 'baru', 'category' => 'Graphic Design', 'status' => 'Published', 'thumbnail' => $this->png()]);
+        $response->assertOk()->assertJson(['media_url' => route('admin.media.store', Project::firstWhere('slug', 'baru'))]);
+    }
+
     public function test_edit_page_shows_both_sections(): void
     {
         $p = $this->project();

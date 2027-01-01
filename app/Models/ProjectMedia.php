@@ -25,8 +25,12 @@ class ProjectMedia extends Model
 
     public function url(Project $project): string
     {
-        return $project->status === 'Draft' && MediaFiles::key($this->path)
-            ? route('media.gallery', $this->id)
-            : asset('storage/'.$this->path);
+        $key = MediaFiles::key($this->path);
+        // Bekas cover lama berupa URL luar atau file bawaan public/: dipakai apa adanya
+        if (! $key) {
+            return $this->path;
+        }
+
+        return $project->status === 'Draft' ? route('media.gallery', $this->id) : asset('storage/'.$this->path);
     }
 }

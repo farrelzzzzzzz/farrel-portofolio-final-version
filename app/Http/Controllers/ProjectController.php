@@ -70,7 +70,7 @@ class ProjectController extends Controller
 
         $disk = $this->diskFor($data['status']);
 
-        $this->withNewFiles(function (array &$stored) use ($request, $data, $disk) {
+        $project = $this->withNewFiles(function (array &$stored) use ($request, $data, $disk) {
             if ($request->hasFile('thumbnail')) {
                 $data['thumbnail'] = $this->publicUrl($this->storeUpload($request->file('thumbnail'), 'thumbnails', $stored, $disk));
             }
@@ -90,11 +90,14 @@ class ProjectController extends Controller
 
             $data['gallery'] = isset($data['thumbnail']) ? [$data['thumbnail']] : [];
 
-            Project::create($data);
+            return Project::create($data);
         });
 
-        return redirect()->route('admin.assets', self::filterKey($data['category']))
+        $response = redirect()->route('admin.assets', self::filterKey($data['category']))
             ->with('success', 'Aset berhasil disimpan.');
+
+        // Form Tambah memakai alamat ini untuk mengirim gambar/video ke-2 dan seterusnya
+        return \App\Models\ProjectMedia::ready() ? $response->with('media_url', route('admin.media.store', $project)) : $response;
     }
 
     /** Format dan ukuran file. Kewajiban per kategori ditegakkan di form. */

@@ -41,6 +41,7 @@ class AdminAsyncForm
                 'ok' => true,
                 'message' => $request->session()->get('success'),
                 'redirect' => $response->getTargetUrl(),
+                'media_url' => $request->session()->get('media_url'),
             ];
             Cache::put($key, $result, 600);
 
