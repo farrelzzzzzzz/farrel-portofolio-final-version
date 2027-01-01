@@ -219,3 +219,8 @@ Koreksi langkah pemilik (sisipkan setelah langkah 2):
 - Pastikan file bernama persis `.env.uji`. Bila tidak ada, Laravel diam-diam memakai `.env`, sehingga `migrate` mengenai SQLite lokal. Sebelum `migrate`, `DB_CONNECTION=pgsql` harus PASS; pakai `php artisan migrate --env=uji` (juga `--pretend`).
 - Password yang memuat `#` atau spasi: apit dengan tanda kutip.
 - Untuk `php artisan serve` pakai `$env:APP_ENV="uji"`, bukan `--env=uji`.
+
+## Tahap 1 lanjutan: card & upload (2027-01-01)
+- Card publik tanpa iframe; semua card ke detail internal (rute baru showcase.show). Embed Figma/Canva/website/3D dimuat setelah klik (components/lazy-embed).
+- Card upload seragam lewat components/admin/file + admin/partials/forms-assets.
+- Test: 84 lulus, 7 gagal (gagal yang sama sebelum perubahan). Belum diuji di browser nyata.

@@ -34,9 +34,11 @@
             
             <p class="text-gray-400 text-lg leading-relaxed">{{ $project->short_description }}</p>
 
+            @if($project->thumbnail)
             <div class="relative overflow-hidden rounded-3xl border border-cardBorder shadow-2xl aspect-video my-8">
-                <img src="{{ $project->thumbnail }}" alt="{{ $project->title }}" class="w-full h-full object-cover">
+                <img src="{{ $project->thumbnail }}" alt="{{ $project->title }}" decoding="async" class="w-full h-full object-cover">
             </div>
+            @endif
 
             @if($project->video_file)
             <div class="space-y-4 pt-6">
@@ -49,7 +51,7 @@
                     </span>
                 </h3>
                 <div class="relative w-full aspect-video bg-darkBg border border-cardBorder rounded-3xl overflow-hidden shadow-2xl">
-                    <video controls class="w-full h-full object-cover">
+                    <video controls preload="none" poster="{{ $project->thumbnail }}" class="w-full h-full object-cover">
                         <source src="{{ str_starts_with($project->video_file, 'http') ? $project->video_file : asset('storage/' . ltrim($project->video_file, '/')) }}" type="{{ str_ends_with(strtolower($project->video_file), '.webm') ? 'video/webm' : 'video/mp4' }}">
                         {{ __('portfolio.page_004') }}
                     </video>
@@ -71,14 +73,7 @@
                         </span>
                     </h3>
                     <div class="relative w-full h-[400px] sm:h-[500px] md:h-[600px] bg-darkBg border border-cardBorder rounded-3xl overflow-hidden shadow-2xl">
-                        <iframe
-                            src="{{ $figmaEmbedUrl }}"
-                            class="w-full h-full"
-                            frameborder="0"
-                            allowfullscreen
-                            loading="lazy"
-                            title="Figma Prototype — {{ $project->title }}">
-                        </iframe>
+                        <x-lazy-embed :src="$figmaEmbedUrl" :title="$project->title" label="Preview Figma" style="height:100%;aspect-ratio:auto" />
                     </div>
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-gray-400 px-2">
                         <span class="flex items-center space-x-2">
@@ -94,6 +89,20 @@
                 </div>
             @endif
 
+            @if($project->canva_url)
+                @php
+                    $canva = parse_url($project->canva_url);
+                    $isCanva = preg_match('/(^|\.)canva\.com$/i', $canva['host'] ?? '');
+                    $path = preg_replace('#/(view|edit)/?$#', '', rtrim($canva['path'] ?? '', '/'));
+                @endphp
+                <div class="space-y-4 pt-6">
+                    @if($isCanva)
+                        <x-lazy-embed :src="'https://'.$canva['host'].$path.'/view?embed'" :title="$project->title" label="Preview Canva" />
+                    @endif
+                    <a href="{{ $project->canva_url }}" target="_blank" rel="noopener noreferrer" class="text-accentRed font-semibold hover:underline">{{ __('portfolio.content_086') }}</a>
+                </div>
+            @endif
+
             @if($project->model_file)
             <div class="space-y-4 pt-6">
                 <h3 class="text-2xl font-bold text-white flex items-center space-x-2">
@@ -101,7 +110,8 @@
                     <span>{{ __('portfolio.page_009') }}</span>
                 </h3>
                 <div class="relative w-full h-[500px] bg-darkBg border border-cardBorder rounded-3xl overflow-hidden shadow-2xl flex items-center justify-center" id="three-container">
-                    <div id="three-loading" class="text-gray-400 text-sm flex items-center space-x-2">
+                    <button type="button" id="three-start" class="px-5 py-3 bg-accentRed text-white text-sm font-bold rounded-xl">Muat model 3D</button>
+                    <div id="three-loading" hidden class="text-gray-400 text-sm flex items-center space-x-2">
                         <i class="fa-solid fa-spinner fa-spin text-accentRed"></i>
                         <span>{{ __('portfolio.page_010') }}</span>
                     </div>
@@ -115,6 +125,7 @@
                 </div>
             </div>
 
+            <template id="three-code">
             <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
             <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
             <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js" integrity="sha384-UWFC8mrevmKCZhKbJ/8/dqLrRAvHArRwJCKjwruJuXyhsebGMFsIK5zrn+R9r+fT" crossorigin="anonymous"></script>
@@ -268,6 +279,23 @@
                     scene.add(object);
                     loading.style.display = 'none';
                 }
+            </script>
+            </template>
+            <script>
+                // Three.js dan model baru diunduh setelah tombol ditekan
+                document.getElementById('three-start').addEventListener('click', async e => {
+                    e.target.remove();
+                    const status = document.getElementById('three-loading');
+                    status.hidden = false;
+                    for (const old of document.getElementById('three-code').content.querySelectorAll('script')) {
+                        const s = document.createElement('script');
+                        for (const a of old.attributes) s.setAttribute(a.name, a.value);
+                        s.textContent = old.textContent;
+                        const done = old.src && new Promise((ok, no) => { s.onload = ok; s.onerror = no; });
+                        document.body.appendChild(s);
+                        try { await done; } catch (err) { status.textContent = 'Gagal memuat penampil 3D. Muat ulang halaman.'; return; }
+                    }
+                }, { once: true });
             </script>
             @endif
 

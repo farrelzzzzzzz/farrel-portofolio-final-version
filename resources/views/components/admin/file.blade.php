@@ -3,7 +3,7 @@
     $ext = \App\Support\Uploads::SPECS[$spec]['ext'];
     $max = \App\Support\Uploads::maxBytes($spec);
 @endphp
-<div class="af-group" data-field="{{ $name }}">
+<div class="af-group af-upload" data-field="{{ $name }}">
     <label class="af-label">{{ $label }} @if($required)<em>*</em>@endif
         <input type="file" name="{{ $name }}" class="af-input" accept="{{ '.'.implode(',.', $ext) }}"
             data-ext="{{ implode(',', $ext) }}" data-max="{{ $max }}" @required($required)>

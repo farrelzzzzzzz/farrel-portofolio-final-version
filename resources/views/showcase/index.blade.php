@@ -54,12 +54,11 @@ dialog iframe{flex:1;border:0;background:#fff;width:100%}.bar{display:flex;gap:.
     <article data-cat="{{ $site->category }}">
         @include('showcase._preview', ['site' => $site])
         <div class="info">
-            <h2>{{ $site->title }}</h2>
-            @if ($site->description)<p>{{ $site->description }}</p>@endif
+            <h2><a href="{{ route('showcase.show', $site) }}">{{ $site->title }}</a></h2>
+            @if ($site->description)<p>{!! \Illuminate\Support\Str::limit(strip_tags(\Illuminate\Support\Str::markdown((string) $site->description, ['html_input' => 'strip'])), 140) !!}</p>@endif
             <div class="meta">
                 <span>{{ collect([$site->category, $site->technologies, parse_url($site->url, PHP_URL_HOST)])->filter()->implode(' · ') }}</span>
-                <a href="{{ $site->url }}" target="_blank" rel="noopener noreferrer">Visit Website</a>
-            </div>
+                            </div>
         </div>
     </article>
 @empty

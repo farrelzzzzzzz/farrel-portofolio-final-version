@@ -11,6 +11,10 @@
     .af-picked{margin-top:.5rem;padding:.6rem;border:1px dashed #30303a;border-radius:8px;font-size:.8rem;overflow-wrap:anywhere}
     .af-picked img,.af-picked video{display:block;max-width:100%;max-height:160px;margin-top:.5rem;border-radius:6px}
     .af-picked a{color:#ff6b6b;margin-right:.75rem}.af-picked button{background:none;border:0;color:#a1a1aa;text-decoration:underline;cursor:pointer;padding:0}
+    .af-upload{border:1px solid #2c2c36;border-radius:12px;padding:1rem;background:#0f0f14}.af-upload.has-error{border-color:#ff5252}
+    .af-upload input[type=file]{padding:.9rem;border-style:dashed;font-size:.85rem;min-width:0}
+    .af-upload input[type=file]::file-selector-button{min-height:36px;margin-right:.75rem;padding:0 1rem;border:0;border-radius:8px;background:#e50914;color:#fff;font-weight:700;cursor:pointer}
+    .af-upload .af-hint{overflow-wrap:anywhere}.af-picked button{margin-right:.75rem}
     .af-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
     .af-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 1.25rem;border-radius:8px;border:1px solid #30303a;background:transparent;color:#e4e4e7;font:700 .9rem inherit;text-decoration:none;cursor:pointer}
     .af-primary{flex:1;background:#e50914;border-color:#e50914;color:#fff}
@@ -79,9 +83,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 else { el.src = url; if (kind === 'video') { el.controls = true; el.preload = 'metadata'; } else el.alt = 'Pratinjau ' + file.name; }
                 box.append(el);
             }
+            const change = document.createElement('button');
+            change.type = 'button';
+            change.textContent = 'Ganti file';
+            change.onclick = () => input.click();
+            box.append(change);
             const remove = document.createElement('button');
             remove.type = 'button';
-            remove.textContent = 'Batalkan pilihan';
+            remove.textContent = 'Hapus pilihan';
             remove.onclick = () => { input.value = ''; input.dispatchEvent(new Event('change', { bubbles: true })); };
             box.append(remove);
         };
