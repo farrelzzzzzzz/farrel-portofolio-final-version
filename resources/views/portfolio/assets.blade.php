@@ -58,7 +58,7 @@
                     @if($project->thumbnail)<img src="{{ $project->thumbnail }}" alt="{{ $project->title }}" loading="lazy" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover">@endif
                     <div class="p-6">
                         <h3 class="text-xl font-bold text-white">{{ $project->title }}</h3>
-                        <p class="text-gray-400 text-sm mt-2">{{ $project->short_description }}</p>
+                        <p class="text-gray-400 text-sm mt-2">{{ \Illuminate\Support\Str::limit($project->short_description ?: html_entity_decode(strip_tags(\Illuminate\Support\Str::markdown((string) $project->description, ['html_input' => 'strip']))), 140) }}</p>
                     </div>
                 </a>
                 @endforeach

@@ -1647,7 +1647,7 @@
                         </div>
                         <div class="p-8">
                             <h3 class="text-xl font-bold text-white group-hover:text-neonRed transition">{{ $project->title }}</h3>
-                            <p class="text-gray-400 text-sm mt-3 leading-relaxed font-light">{{ $project->short_description }}</p>
+                            <p class="text-gray-400 text-sm mt-3 leading-relaxed font-light">{{ \Illuminate\Support\Str::limit($project->short_description ?: html_entity_decode(strip_tags(\Illuminate\Support\Str::markdown((string) $project->description, ['html_input' => 'strip']))), 140) }}</p>
                         </div>
                     </div>
                         <div class="px-8 pt-6 pb-2 flex items-center justify-between">
