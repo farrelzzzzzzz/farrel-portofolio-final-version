@@ -246,6 +246,30 @@ class DirectUploadTest extends SecureTestCase
         $this->assertSame(0, DriveFile::count());
     }
 
+    public function test_gallery_cover_swap_replace_and_delete_on_drive(): void
+    {
+        $this->actingAs($this->admin);
+        $this->project('Graphic Design', ['thumbnail' => $this->upload_('thumbnail', 'a.png', $this->bytes('png'), 100)]);
+        $project = Project::first();
+        $url = "/admin/projects/$project->id/media";
+        $send = fn (array $extra = []) => $this->postJson($url, $extra + ['type' => 'image',
+            'direct' => ['media_image' => $this->upload_('media_image', 'b.png', $this->bytes('png'), 100, $url)]]);
+
+        $send()->assertOk();
+        $this->post("$url/{$project->media()->value('id')}/primary")->assertOk();
+        $this->assertSame(['id1', 'id2'], DriveFile::orderBy('id')->pluck('drive_id')->all());
+
+        $send(['replace' => 'primary'])->assertOk(); // id2 (cover) diganti id3
+        $this->assertSame(['id1', 'id3'], DriveFile::orderBy('id')->pluck('drive_id')->all());
+
+        $this->deleteJson("$url/primary?type=image")->assertOk(); // id1 naik menjadi cover
+        $this->assertSame(['id1'], DriveFile::pluck('drive_id')->all());
+        Http::assertSent(fn (Request $r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/id3'));
+
+        $this->postJson('/admin/uploads/session', ['field' => 'media_image', 'name' => 'x.png', 'size' => self::MAX + 1])->assertStatus(422);
+        $this->postJson('/admin/uploads/session', ['field' => 'media_video', 'name' => 'x.avi', 'size' => 10])->assertStatus(422);
+    }
+
     public function test_guest_cannot_create_session(): void
     {
         $this->postJson('/admin/uploads/session', ['field' => 'video_file', 'name' => 'a.mp4', 'size' => 10])->assertUnauthorized();

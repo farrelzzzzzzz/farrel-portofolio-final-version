@@ -53,8 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
             group.classList.toggle('has-error', !!message);
         };
 
-        const fileError = input => {
-            const file = input.files[0];
+        const fileError = (input, file = input.files[0]) => {
             if (!file) return '';
             const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
             if (!input.dataset.ext.split(',').includes(ext)) return 'Format file tidak didukung. Gunakan: ' + input.dataset.ext.toUpperCase().replaceAll(',', ', ') + '.';
@@ -68,20 +67,23 @@ document.addEventListener('DOMContentLoaded', () => {
             (urls.get(input) || []).forEach(URL.revokeObjectURL);
             urls.delete(input);
             box.replaceChildren();
-            const file = input.files[0];
-            box.hidden = !file;
-            if (!file) return;
+            box.hidden = !input.files.length;
+            if (!input.files.length) return;
+            const made = [];
+            urls.set(input, made);
+            for (const file of input.files) {
             const name = document.createElement('div');
             name.textContent = file.name + ' · ' + size(file.size);
             box.append(name);
             const ext = file.name.split('.').pop().toLowerCase();
             const kind = ['jpg', 'jpeg', 'png', 'webp'].includes(ext) ? 'img' : ['mp4', 'webm'].includes(ext) ? 'video' : ext === 'pdf' ? 'a' : null;
-            if (kind && !fileError(input)) {
+            if (kind && !fileError(input, file)) {
                 const url = URL.createObjectURL(file), el = document.createElement(kind);
-                urls.set(input, [url]);
+                made.push(url);
                 if (kind === 'a') { el.href = url; el.target = '_blank'; el.textContent = 'Pratinjau PDF'; }
                 else { el.src = url; if (kind === 'video') { el.controls = true; el.preload = 'metadata'; } else el.alt = 'Pratinjau ' + file.name; }
                 box.append(el);
+            }
             }
             const change = document.createElement('button');
             change.type = 'button';
@@ -97,7 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const fieldError = input => {
             if (input.type === 'file') {
-                const invalid = fileError(input);
+                const invalid = [...input.files].map(f => { const m = fileError(input, f); return m && input.multiple ? f.name + ': ' + m : m; }).find(Boolean);
                 if (invalid) return invalid;
                 return input.required && !input.files.length ? 'File wajib dipilih.' : '';
             }
@@ -146,13 +148,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const fail = message => { lock(false); show('error', message); };
 
         const uploaded = new WeakMap(); // File -> token; tidak diunggah ulang saat "Coba lagi"
-        const direct = async (input, body) => {
-            const file = input.files[0];
+        const drive = async (field, file, context) => {
             if (!uploaded.has(file)) {
                 const res = await fetch(form.dataset.direct, {
                     method: 'POST', credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': form.querySelector('input[name=_token]').value },
-                    body: JSON.stringify({ field: input.name, name: file.name, size: file.size, context: form.getAttribute('action') }),
+                    body: JSON.stringify({ field, name: file.name, size: file.size, context }),
                 });
                 const session = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(session.message || 'Sesi upload gagal (kode ' + res.status + ').');
@@ -170,17 +171,54 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 uploaded.set(file, session.token);
             }
+            return uploaded.get(file);
+        };
+        const direct = async (input, body) => {
+            const value = await drive(input.name, input.files[0], form.getAttribute('action'));
             body.delete(input.name);
-            body.append('direct[' + input.name + ']', uploaded.get(file));
+            body.append('direct[' + input.name + ']', value);
+        };
+
+        // Aset sudah tersimpan: kirim file ke-2 dst. satu per satu. Gagal = lanjut dari file itu, aset tidak dibuat ulang.
+        let created = null;
+        const extras = async () => {
+            lock(true);
+            const field = 'media_' + created.type;
+            try {
+                while (created.files.length) {
+                    const file = created.files[0], body = new FormData();
+                    body.append('_token', form.querySelector('input[name=_token]').value);
+                    body.append('type', created.type);
+                    show('wait', 'Mengunggah ' + file.name + ' (sisa ' + created.files.length + ' file)…');
+                    if (form.dataset.direct) body.append('direct[' + field + ']', await drive(field, file, created.url));
+                    else body.append(field, file);
+                    const res = await fetch(created.url, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, body });
+                    if (!res.ok) {
+                        const data = await res.json().catch(() => ({}));
+                        if (res.status === 422) uploaded.delete(file);
+                        throw new Error(Object.values(data.errors || {})[0]?.[0] || data.message || 'Gagal (kode ' + res.status + ').');
+                    }
+                    created.files.shift();
+                }
+            } catch (e) {
+                lock(false);
+                form.querySelectorAll('input:not([type=hidden]), select, textarea, [type=submit]').forEach(el => el.disabled = true);
+                return show('error', 'Aset sudah tersimpan, tetapi ' + created.files.length + ' file belum terunggah. ' + e.message);
+            }
+            show('ok', 'Aset dan semua file tersimpan.');
+            location.assign(created.redirect);
         };
 
         const send = async () => {
             if (busy) return;
+            if (created) return extras();
             status.hidden = true;
             if (!validate()) return;
             const body = new FormData(form); // dibuat sebelum field dinonaktifkan
             const files = [...form.querySelectorAll('input[type=file]')].filter(i => !i.disabled && i.files.length);
             const hasFile = files.length > 0;
+            const many = files.find(i => i.dataset.media);
+            if (many) body.set(many.name, many.files[0]); // file pertama saja yang ikut form
             const xhr = new XMLHttpRequest();
             xhr.open('POST', form.action);
             xhr.setRequestHeader('Accept', 'application/json');
@@ -206,6 +244,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 let data = null;
                 try { data = JSON.parse(xhr.responseText); } catch (e) {}
                 if (xhr.status >= 200 && xhr.status < 300 && data?.ok) {
+                    const rest = many ? [...many.files].slice(1) : [];
+                    if (rest.length && data.media_url) {
+                        created = { url: data.media_url, redirect: data.redirect, type: many.dataset.media, files: rest };
+                        lock(false); // extras() mengunci lagi; kunci ganda membuat tombol tetap mati
+                        return extras();
+                    }
                     show('ok', data.message);
                     location.assign(data.redirect);
                     return;
@@ -244,6 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
         retry.addEventListener('click', send);
         cancel.addEventListener('click', e => {
             if (busy) return e.preventDefault();
+            if (created) { e.preventDefault(); return location.assign(created.redirect); }
             const modal = form.closest('.modal-overlay');
             if (modal) { e.preventDefault(); modal.classList.remove('active'); }
         });
@@ -254,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
             key = token(); // isi berubah: dianggap kiriman baru
             status.hidden = true;
             if (input.type === 'file') {
-                setError(input.closest('.af-group'), fileError(input));
+                setError(input.closest('.af-group'), [...input.files].map(f => fileError(input, f)).find(Boolean));
                 preview(input);
             } else setError(input.closest('.af-group'), '');
         };

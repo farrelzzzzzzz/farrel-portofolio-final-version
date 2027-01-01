@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DriveFile;
 use App\Models\Project;
 use App\Models\ProjectMedia;
 use App\Services\MediaFiles;
@@ -22,17 +23,23 @@ class ProjectGalleryController extends Controller
         'video' => ['media_video', 'videos', 'mimes:mp4,webm', 'video_file'],
     ];
 
+    /** tipe => kolom cover/video utama di tabel projects */
+    public const PRIMARY = ['image' => 'thumbnail', 'video' => 'video_file'];
+
     public function store(Request $request, Project $project)
     {
-        $type = $request->validate(['type' => 'required|in:image,video', 'replace' => 'nullable|integer'])['type'];
+        $type = $request->validate(['type' => 'required|in:image,video', 'replace' => ['nullable', 'regex:/^(primary|\d+)$/']])['type'];
         [$field, $folder, $rule, $spec] = self::TYPES[$type];
         $request->validate([$field => 'required|'.$rule.'|'.Uploads::rule($spec)], Uploads::messages(), [$field => 'File']);
 
+        $primary = $request->input('replace') === 'primary';
+
         // Ganti: item harus milik project dan tipe yang sama
-        $item = $request->filled('replace')
+        $item = $request->filled('replace') && ! $primary
             ? $project->media()->where('type', $type)->findOrFail($request->integer('replace'))
             : new ProjectMedia(['project_id' => $project->id, 'type' => $type]);
-        $old = $item->path;
+        $old = $primary ? $project->getRawOriginal(self::PRIMARY[$type]) : $item->path;
+        abort_if($primary && ! $old, 404);
 
         $disk = 'public';
         if ($project->status === 'Draft') {
@@ -40,14 +47,20 @@ class ProjectGalleryController extends Controller
             $disk = 'local';
         }
 
-        $this->withNewFiles(function (array &$stored) use ($request, $project, $item, $field, $folder, $disk, $type) {
+        $this->withNewFiles(function (array &$stored) use ($request, $project, $item, $field, $folder, $disk, $type, $primary) {
             $file = $request->file($field);
             $meta = [
                 'name' => mb_substr($file->getClientOriginalName(), 0, 200),
                 'mime_type' => $file->getMimeType(),
                 'size' => $file->getSize(),
             ];
-            $item->fill($meta + ['path' => $this->storeUpload($file, $folder, $stored, $disk)]);
+            $path = $this->storeUpload($file, $folder, $stored, $disk);
+            if ($primary) {
+                $this->setPrimary($project, $type, asset('storage/'.$path));
+
+                return;
+            }
+            $item->fill($meta + ['path' => $path]);
             if (! $item->exists) {
                 $item->sort_order = (int) $project->media()->where('type', $type)->max('sort_order') + 1;
             }
@@ -82,6 +95,64 @@ class ProjectGalleryController extends Controller
         MediaFiles::sync([$item->path]);
 
         return $this->listing($project, $item->type);
+    }
+
+    /** Jadikan item galeri sebagai cover/utama; yang lama menempati posisinya. Tidak ada file dipindah atau dihapus. */
+    public function primary(Project $project, int $media)
+    {
+        $item = $project->media()->findOrFail($media);
+        $column = self::PRIMARY[$item->type];
+        $old = $project->getRawOriginal($column);
+        $url = MediaFiles::key($item->path) ? asset('storage/'.$item->path) : $item->path;
+
+        DB::transaction(function () use ($project, $item, $old, $url, $column) {
+            $this->setPrimary($project, $item->type, $url);
+            if (! $old) {
+                $item->delete();
+
+                return;
+            }
+            $key = MediaFiles::key($old);
+            abort_if(mb_strlen($key ?? $old) > 255, 422, 'Alamat file lama terlalu panjang untuk dipindahkan ke daftar.');
+            $file = $key ? (DriveFile::at('public', $key) ?? DriveFile::at('local', $key)) : null;
+            $item->update([
+                'path' => $key ?? $old,
+                'name' => mb_substr($file->name ?? basename($key ?? $old), 0, 200),
+                'mime_type' => $file?->mime_type,
+                'size' => $file->size ?? 0,
+            ]);
+        });
+
+        return $this->listing($project->refresh(), $item->type);
+    }
+
+    /** Hapus cover/utama: item pertama di daftar naik menggantikannya. Satu-satunya file tidak boleh dihapus. */
+    public function destroyPrimary(Request $request, Project $project)
+    {
+        $type = $request->validate(['type' => 'required|in:image,video'])['type'];
+        $old = $project->getRawOriginal(self::PRIMARY[$type]);
+        abort_unless($old, 404);
+        $next = $project->media()->where('type', $type)->first();
+        abort_unless($next, 422, 'Ini satu-satunya file. Gunakan Ganti, atau tambahkan file lain dulu.');
+
+        DB::transaction(function () use ($project, $type, $next) {
+            $this->setPrimary($project, $type, MediaFiles::key($next->path) ? asset('storage/'.$next->path) : $next->path);
+            $next->delete();
+        });
+        MediaFiles::sync([$old]);
+
+        return $this->listing($project->refresh(), $type);
+    }
+
+    private function setPrimary(Project $project, string $type, string $url): void
+    {
+        $column = self::PRIMARY[$type];
+        $data = [$column => $url];
+        // gallery berisi salinan URL thumbnail (lihat ProjectController::update)
+        if ($column === 'thumbnail') {
+            $data['gallery'] = array_values([$url, ...array_diff((array) $project->gallery, [$project->getRawOriginal($column)])]);
+        }
+        $project->update($data);
     }
 
     public function show(int $media)

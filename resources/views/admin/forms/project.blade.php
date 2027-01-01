@@ -5,6 +5,9 @@
     $filter = \App\Http\Controllers\ProjectController::filterKey($category);
     $value = fn (string $key) => $editing ? old($key, $project->{$key}) : '';
     // Field tampil bila sesuai kategori atau data lama sudah punya isinya
+    // Form Tambah Image/Video: boleh pilih banyak file sekaligus
+    $many = ! $editing && \App\Models\ProjectMedia::ready();
+    $manyHint = 'Boleh pilih banyak file; yang pertama menjadi';
     $visible = fn (string $for, string $key) => $category === $for || ($editing && $project->{$key});
 @endphp
 @include('admin.forms._open', ['action' => $editing ? route('admin.projects.update', $project) : route('admin.projects.store')])
@@ -40,7 +43,8 @@
     </div>
 
     <x-admin.file name="thumbnail" spec="thumbnail" :label="$category === 'Graphic Design' ? 'Gambar utama' : 'Thumbnail (opsional)'"
-        :required="! $editing && $category === 'Graphic Design'" :current="$project?->thumbnail" />
+        :required="! $editing && $category === 'Graphic Design'" :current="$project?->thumbnail"
+        :media="$many && $category === 'Graphic Design' ? 'image' : null" :hint="$many && $category === 'Graphic Design' ? $manyHint.' cover' : null" />
 
     @if($editing || $category === '3D Design')
         <div data-for="3D Design" @if(! $visible('3D Design', 'model_file')) hidden @endif>
@@ -51,7 +55,8 @@
 
     @if($editing || $category === 'Animation')
         <div data-for="Animation" @if(! $visible('Animation', 'video_file')) hidden @endif>
-            <x-admin.file name="video_file" spec="video_file" label="File video" :required="! $editing" :current="$project?->video_file" />
+            <x-admin.file name="video_file" spec="video_file" label="File video" :required="! $editing" :current="$project?->video_file"
+                :media="$many ? 'video' : null" :hint="$many ? $manyHint.' video utama' : null" />
         </div>
     @endif
 
