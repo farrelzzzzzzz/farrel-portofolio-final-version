@@ -34,13 +34,22 @@
             
             <p class="text-gray-400 text-lg leading-relaxed [overflow-wrap:anywhere]">{{ $project->short_description }}</p>
 
-            @if($project->thumbnail)
+            @php
+                $moreImages = $project->galleryOf('image')->map->url($project);
+                $moreVideos = $project->galleryOf('video')->map->url($project);
+            @endphp
+
+            @if($moreImages->isNotEmpty())
+                @include('partials.project-gallery', ['type' => 'image', 'title' => $project->title, 'slides' => [...array_filter([$project->thumbnail]), ...$moreImages]])
+            @elseif($project->thumbnail)
             <div class="relative overflow-hidden rounded-3xl border border-cardBorder shadow-2xl aspect-video my-8">
                 <img src="{{ $project->thumbnail }}" alt="{{ $project->title }}" decoding="async" class="w-full h-full object-cover">
             </div>
             @endif
 
-            @if($project->video_file)
+            @if($moreVideos->isNotEmpty())
+                @include('partials.project-gallery', ['type' => 'video', 'title' => $project->title, 'slides' => [...($project->video_file ? [str_starts_with($project->video_file, 'http') ? $project->video_file : asset('storage/' . ltrim($project->video_file, '/'))] : []), ...$moreVideos]])
+            @elseif($project->video_file)
             <div class="space-y-4 pt-6">
                 <h3 class="text-2xl font-bold text-white flex items-center space-x-2">
                     <i class="fa-solid fa-video text-neonRed"></i>

@@ -21,7 +21,7 @@ class ResolveDirectUploads
             return $next($request);
         }
 
-        $temp = [];
+        $temp = $uploaded = [];
         try {
             foreach ($tokens as $field => $token) {
                 try {
@@ -42,12 +42,37 @@ class ResolveDirectUploads
 
                 $temp[] = $path = tempnam(sys_get_temp_dir(), 'du');
                 file_put_contents($path, $head);
+                $uploaded[$field] = $claim['id'];
                 $request->files->set($field, new DirectUpload($path, ['name' => $claim['name']] + $attributes));
             }
 
-            return $next($request);
+            $response = $next($request);
+            $this->discardRejected($uploaded, $response->exception ?? null);
+
+            return $response;
         } finally {
             array_map(fn ($path) => @unlink($path), $temp);
+        }
+    }
+
+    /**
+     * File ditolak validasi: hapus dari Drive. Browser hanya membuang token field yang error,
+     * jadi file field lain dipertahankan untuk "Coba lagi". File yang sudah tercatat tidak disentuh.
+     */
+    private function discardRejected(array $uploaded, ?\Throwable $error): void
+    {
+        if (! $error instanceof ValidationException) {
+            return;
+        }
+
+        foreach (array_intersect_key($uploaded, $error->errors()) as $id) {
+            try {
+                if (! DriveFile::where('drive_id', $id)->exists()) {
+                    app(GoogleDrive::class)->discard($id);
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
     }
 }

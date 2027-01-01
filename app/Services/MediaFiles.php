@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class MediaFiles
 {
-    private const DISK_KEY = '#^(thumbnails|videos|models3d|project-pdfs|certificates|magazines)/[^?\#]+$#';
+    private const DISK_KEY = '#^(thumbnails|gallery|videos|models3d|project-pdfs|certificates|magazines)/[^?\#]+$#';
 
     private const UMKM_KEY = '#^uploads/umkm/[^/?\#]+$#';
 
@@ -177,6 +177,13 @@ class MediaFiles
         ];
 
         $references = [];
+        if (\App\Models\ProjectMedia::ready()) {
+            $rows = DB::table('project_media')->join('projects', 'projects.id', '=', 'project_media.project_id')
+                ->select('project_media.path', 'projects.status')->cursor();
+            foreach ($rows as $row) {
+                $references[] = [$row->path, $row->status !== 'Draft'];
+            }
+        }
         foreach ($columns as $table => $names) {
             $select = $table === 'projects' ? [...$names, 'status'] : $names;
             foreach (DB::table($table)->select($select)->cursor() as $row) {

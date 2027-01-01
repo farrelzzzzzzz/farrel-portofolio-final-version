@@ -189,6 +189,63 @@ class DirectUploadTest extends SecureTestCase
         $this->assertSame(0, Project::count());
     }
 
+    public function test_rejected_file_is_removed_from_drive_but_valid_ones_are_kept(): void
+    {
+        $deleted = fn (string $id) => Http::recorded(fn (Request $r) => $r->method() === 'DELETE' && str_ends_with($r->url(), "/$id"))->count();
+
+        // Isi palsu: file dihapus
+        $this->project('Graphic Design', ['thumbnail' => $this->upload_('thumbnail', 'a.png', $this->bytes('php'), 100)])
+            ->assertSessionHasErrors('thumbnail');
+        $this->assertSame(1, $deleted('id1'));
+
+        // Hanya judul yang salah: file valid dipertahankan untuk dikirim ulang
+        $token = $this->upload_('thumbnail', 'b.png', $this->bytes('png'), 100);
+        $this->post('/admin/projects', ['title' => '', 'category' => 'Graphic Design', 'status' => 'Published', 'direct' => ['thumbnail' => $token]])
+            ->assertSessionHasErrors('title');
+        $this->assertSame(0, $deleted('id2'));
+        $this->project('Graphic Design', ['thumbnail' => $token])->assertSessionHasNoErrors();
+
+        // Token yang sudah tersimpan dikirim lagi: file tidak boleh terhapus
+        $this->project('Graphic Design', ['thumbnail' => $token])->assertSessionHasErrors('thumbnail');
+        $this->assertSame(0, $deleted('id2'));
+        $this->assertSame(1, DriveFile::where('drive_id', 'id2')->count());
+    }
+
+    public function test_gallery_direct_upload_rejects_fake_file_and_survives_publish_and_delete(): void
+    {
+        $this->actingAs($this->admin);
+        $this->project('Graphic Design', [], 'Draft');
+        $project = Project::first();
+        $url = "/admin/projects/$project->id/media";
+        $send = fn (string $type, string $name, string $bytes) => $this->postJson($url, ['type' => $type,
+            'direct' => ["media_$type" => $this->upload_("media_$type", $name, $this->bytes($bytes), 100, $url)]]);
+        $deleted = fn (string $id) => Http::recorded(fn (Request $r) => $r->method() === 'DELETE' && str_ends_with($r->url(), "/$id"))->count();
+
+        $send('image', 'x.png', 'php')->assertStatus(422);
+        $this->assertSame(1, $deleted('id1'));
+        $this->assertSame(0, DriveFile::count());
+
+        $send('image', 'a.png', 'png')->assertOk();
+        $send('image', 'b.png', 'png')->assertOk();
+        $send('video', 'a.mp4', 'mp4')->assertOk();
+        $send('video', 'b.mp4', 'mp4')->assertOk();
+        $this->assertSame(4, DriveFile::where('disk', 'local')->count());
+
+        $this->save_($project, 'Published', []);
+        $this->assertSame(4, DriveFile::where('disk', 'public')->count());
+        $this->assertSame(0, DriveFile::where('disk', 'local')->count());
+        // Drive tiruan: salinan hasil publish berisi sama dengan aslinya
+        foreach ($this->remote as $id => $file) {
+            $this->remote[$id.'copy'] = $file;
+        }
+        foreach ($project->media()->pluck('path') as $path) {
+            $this->get("/storage/$path")->assertOk();
+        }
+
+        $this->delete("/admin/projects/$project->id")->assertSessionHas('success');
+        $this->assertSame(0, DriveFile::count());
+    }
+
     public function test_guest_cannot_create_session(): void
     {
         $this->postJson('/admin/uploads/session', ['field' => 'video_file', 'name' => 'a.mp4', 'size' => 10])->assertUnauthorized();

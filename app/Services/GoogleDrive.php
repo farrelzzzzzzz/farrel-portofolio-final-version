@@ -197,7 +197,10 @@ class GoogleDrive
 
     public function discard(string $id): void
     {
-        $this->retry(fn ($http) => $http->delete(self::API.'/'.$id));
+        $response = $this->retry(fn ($http) => $http->delete(self::API.'/'.$id));
+        if ($response->failed() && $response->status() !== 404) {
+            logger()->warning('Drive: file ditolak belum terhapus', ['drive_id' => $id]);
+        }
     }
 
     public function copy(DriveFile $file): string

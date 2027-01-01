@@ -50,7 +50,7 @@ class DriveAdapter implements FilesystemAdapter
             return $folders['certificates'] ?? null;
         }
 
-        if (str_starts_with($path, 'thumbnails/')) {
+        if (str_starts_with($path, 'thumbnails/') || str_starts_with($path, 'gallery/')) {
             return $folders['project_images'] ?? null;
         }
 
