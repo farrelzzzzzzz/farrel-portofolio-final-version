@@ -1,0 +1,5 @@
+Galeri Multiple Images/Videos + patch finalisasi. Dasar: commit e18e358 (isi ZIP 20).
+Pasang: cadangkan project, lalu salin isi ZIP ini ke folder project (timpa). Tidak ada file yang dihapus.
+File .patch hanya alternatif untuk clone bersih e18e358; jangan diterapkan setelah menyalin file.
+Lalu: php artisan view:clear && php artisan config:clear
+Galeri butuh tabel project_media: jalankan supabase/project_media.sql (uji dulu) atau php artisan migrate.

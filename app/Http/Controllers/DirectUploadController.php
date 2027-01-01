@@ -16,6 +16,8 @@ class DirectUploadController extends Controller
         'thumbnail' => ['thumbnail', 'project_images'],
         'model_file' => ['model_file', 'models3d'],
         'video_file' => ['video_file', 'videos'],
+        'media_image' => ['thumbnail', 'project_images'],
+        'media_video' => ['video_file', 'videos'],
         'pdf_file' => ['project_pdf', null],
         'image' => ['certificate_image', 'certificates'],
         'pdf' => ['magazine_pdf', 'magazines'],

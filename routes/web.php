@@ -19,6 +19,7 @@ require __DIR__.'/locale.php';
 require __DIR__.'/showcase.php';
 require __DIR__.'/media.php';
 require __DIR__.'/seo.php';
+require __DIR__.'/gallery.php';
 
 /*
 |--------------------------------------------------------------------------

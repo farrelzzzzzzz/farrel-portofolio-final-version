@@ -34,6 +34,17 @@ class Project extends Model
         'gallery' => 'array',
     ];
 
+    public function media()
+    {
+        return $this->hasMany(ProjectMedia::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** Media galeri satu tipe ('image' atau 'video'). */
+    public function galleryOf(string $type)
+    {
+        return ProjectMedia::ready() ? $this->media->where('type', $type)->values() : collect();
+    }
+
     public function getThumbnailAttribute(?string $value): ?string
     {
         return $this->projectMediaUrl('thumbnail', $value);
@@ -65,6 +76,7 @@ class Project extends Model
             $this->getRawOriginal('video_file'),
             $this->getRawOriginal('pdf_file'),
             ...(is_array($gallery) ? $gallery : []),
+            ...(ProjectMedia::ready() ? $this->media()->pluck('path')->all() : []),
         ], 'is_string'));
     }
 
